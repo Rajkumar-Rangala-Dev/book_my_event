@@ -1,0 +1,9 @@
+.venv
+.env
+__pycache__
+*.pyc
+media
+private_media
+staticfiles
+.demo_admin_password.txt
+openapi.yml

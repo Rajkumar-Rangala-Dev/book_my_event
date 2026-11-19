@@ -1,0 +1,87 @@
+name: book_my_event
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bookmyevent
+      POSTGRES_USER: bookmyevent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookmyevent_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookmyevent -d bookmyevent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgres://bookmyevent:${POSTGRES_PASSWORD:-bookmyevent_dev}@db:5432/bookmyevent
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/app/media
+    profiles: ["full"]
+
+  worker:
+    build: ./backend
+    command: celery -A config worker -l info
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgres://bookmyevent:${POSTGRES_PASSWORD:-bookmyevent_dev}@db:5432/bookmyevent
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes:
+      - media:/app/media
+    profiles: ["full"]
+
+  beat:
+    build: ./backend
+    command: celery -A config beat -l info
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgres://bookmyevent:${POSTGRES_PASSWORD:-bookmyevent_dev}@db:5432/bookmyevent
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    profiles: ["full"]
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      INTERNAL_API_URL: http://api:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    profiles: ["full"]
+
+volumes:
+  pgdata:
+  media:

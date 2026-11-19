@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.env
+backend/media/
+backend/private_media/
+backend/staticfiles/
+backend/.demo_admin_password.txt
+.pytest_cache/
+
+# Node
+node_modules/
+web/.next/
+web/out/
+web/.env*.local
+web/next-env.d.ts
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.gstack/
+web/tsconfig.tsbuildinfo
+.ruff_cache/

@@ -1,0 +1,3810 @@
+openapi: 3.0.3
+info:
+  title: Book My Event API
+  version: 1.0.0
+  description: Booking API for verified Christian singers and musicians in Andhra
+    Pradesh and Telangana.
+paths:
+  /api/v1/artist/availability-rules/:
+    get:
+      operationId: artist_availability_rules_list
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailabilityRule'
+          description: ''
+    post:
+      operationId: artist_availability_rules_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityRule'
+          description: ''
+  /api/v1/artist/availability-rules/{id}/:
+    get:
+      operationId: artist_availability_rules_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityRule'
+          description: ''
+    put:
+      operationId: artist_availability_rules_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRuleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityRule'
+          description: ''
+    patch:
+      operationId: artist_availability_rules_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRuleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRuleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRuleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityRule'
+          description: ''
+    delete:
+      operationId: artist_availability_rules_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/artist/blocks/:
+    get:
+      operationId: artist_blocks_list
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Block'
+          description: ''
+    post:
+      operationId: artist_blocks_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlockRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+          description: ''
+  /api/v1/artist/blocks/{id}/:
+    delete:
+      operationId: artist_blocks_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/artist/deposit/pay:
+    post:
+      operationId: artist_deposit_pay_create
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/artist/earnings:
+    get:
+      operationId: artist_earnings_retrieve
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/artist/media/:
+    get:
+      operationId: artist_media_list
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Media'
+          description: ''
+    post:
+      operationId: artist_media_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+  /api/v1/artist/media/{id}/:
+    get:
+      operationId: artist_media_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+    put:
+      operationId: artist_media_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+    patch:
+      operationId: artist_media_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMediaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMediaRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMediaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+    delete:
+      operationId: artist_media_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/artist/packages/:
+    get:
+      operationId: artist_packages_list
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Package'
+          description: ''
+    post:
+      operationId: artist_packages_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+  /api/v1/artist/packages/{id}/:
+    get:
+      operationId: artist_packages_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+    put:
+      operationId: artist_packages_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+    patch:
+      operationId: artist_packages_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+    delete:
+      operationId: artist_packages_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/artist/profile:
+    get:
+      operationId: artist_profile_retrieve
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfile'
+          description: ''
+    post:
+      operationId: artist_profile_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyProfileRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyProfileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfile'
+          description: ''
+    patch:
+      operationId: artist_profile_partial_update
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMyProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMyProfileRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMyProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfile'
+          description: ''
+  /api/v1/artist/repertoire/:
+    get:
+      operationId: artist_repertoire_list
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Repertoire'
+          description: ''
+    post:
+      operationId: artist_repertoire_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repertoire'
+          description: ''
+  /api/v1/artist/repertoire/{id}/:
+    get:
+      operationId: artist_repertoire_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repertoire'
+          description: ''
+    put:
+      operationId: artist_repertoire_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RepertoireRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repertoire'
+          description: ''
+    patch:
+      operationId: artist_repertoire_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRepertoireRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRepertoireRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRepertoireRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repertoire'
+          description: ''
+    delete:
+      operationId: artist_repertoire_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - artist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/artist/verification:
+    post:
+      operationId: artist_verification_create
+      tags:
+      - artist
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerificationSubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerificationSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfile'
+          description: ''
+  /api/v1/artists/:
+    get:
+      operationId: artists_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - artists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedArtistCardList'
+          description: ''
+  /api/v1/artists/{slug}/:
+    get:
+      operationId: artists_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - artists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtistDetail'
+          description: ''
+  /api/v1/artists/{slug}/availability/:
+    get:
+      operationId: artists_availability_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - artists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtistCard'
+          description: ''
+  /api/v1/auth/otp/request:
+    post:
+      operationId: auth_otp_request_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequestInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPRequestInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPRequestInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: auth_otp_verify_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/refresh:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/bookings/:
+    get:
+      operationId: bookings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/:
+    get:
+      operationId: bookings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancel/:
+    post:
+      operationId: bookings_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancel-preview/:
+    get:
+      operationId: bookings_cancel_preview_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/check-in/:
+    post:
+      operationId: bookings_check_in_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/complete/:
+    post:
+      operationId: bookings_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/dispute/:
+    post:
+      operationId: bookings_dispute_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/no-show/:
+    post:
+      operationId: bookings_no_show_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/pay/:
+    post:
+      operationId: bookings_pay_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/respond/:
+    post:
+      operationId: bookings_respond_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/review/:
+    post:
+      operationId: bookings_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/event-requests/:
+    get:
+      operationId: event_requests_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - event-requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventRequestList'
+          description: ''
+    post:
+      operationId: event_requests_create
+      tags:
+      - event-requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventRequest'
+          description: ''
+  /api/v1/event-requests/{id}/:
+    get:
+      operationId: event_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - event-requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventRequest'
+          description: ''
+  /api/v1/health:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/me/kyc:
+    get:
+      operationId: me_kyc_retrieve
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KYC'
+          description: ''
+    post:
+      operationId: me_kyc_create
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KYCRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KYCRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KYCRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KYC'
+          description: ''
+  /api/v1/meta:
+    get:
+      operationId: meta_retrieve
+      description: 'Reference data for clients: districts, event types, categories
+        and the public booking rules.'
+      tags:
+      - meta
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSList'
+          description: ''
+  /api/v1/notifications/mark-read/:
+    post:
+      operationId: notifications_mark_read_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/S'
+          description: ''
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/S'
+          description: ''
+  /api/v1/payments/{payment_id}/verify:
+    post:
+      operationId: payments_verify_create
+      description: Client callback after Razorpay Checkout succeeds.
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyPaymentInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyPaymentInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyPaymentInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/quotes:
+    post:
+      operationId: quotes_create
+      tags:
+      - quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+components:
+  schemas:
+    ArtistCard:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        stage_name:
+          type: string
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        category_label:
+          type: string
+        tagline:
+          type: string
+          maxLength: 160
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        base_city:
+          type: string
+          maxLength: 80
+        district:
+          type: string
+        state:
+          type: string
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        starting_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        reliability_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        completed_bookings:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        accepts_out_of_state:
+          type: boolean
+        group_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - base_city
+      - category
+      - category_label
+      - district
+      - id
+      - photo
+      - slug
+      - stage_name
+      - starting_price
+      - state
+    ArtistDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        stage_name:
+          type: string
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        category_label:
+          type: string
+        tagline:
+          type: string
+          maxLength: 160
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        base_city:
+          type: string
+          maxLength: 80
+        district:
+          type: string
+        state:
+          type: string
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        starting_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        reliability_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        completed_bookings:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        accepts_out_of_state:
+          type: boolean
+        group_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        bio:
+          type: string
+        home_church:
+          type: string
+          maxLength: 150
+        equipment_provided:
+          type: string
+          description: Sound system, instruments, etc.
+        packages:
+          type: string
+          readOnly: true
+        repertoire:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repertoire'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+        reviews:
+          type: string
+          readOnly: true
+        serves_all_districts:
+          type: boolean
+          description: Serves every district in AP and Telangana
+        districts_served:
+          type: string
+          readOnly: true
+        weekly_unavailability:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityRule'
+        base_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        base_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+      required:
+      - base_city
+      - base_lat
+      - base_lng
+      - category
+      - category_label
+      - district
+      - districts_served
+      - id
+      - media
+      - packages
+      - photo
+      - repertoire
+      - reviews
+      - slug
+      - stage_name
+      - starting_price
+      - state
+      - weekly_unavailability
+    ArtistResponseEnum:
+      enum:
+      - pending
+      - accepted
+      - declined
+      - expired
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `accepted` - Accepted
+        * `declined` - Declined
+        * `expired` - No response
+    AvailabilityRule:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          minimum: 0
+          maximum: 32767
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        note:
+          type: string
+          maxLength: 100
+      required:
+      - end_time
+      - id
+      - start_time
+      - weekday
+    AvailabilityRuleRequest:
+      type: object
+      properties:
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          minimum: 0
+          maximum: 32767
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        note:
+          type: string
+          maxLength: 100
+      required:
+      - end_time
+      - start_time
+      - weekday
+    BlankEnum:
+      enum:
+      - ''
+    Block:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 120
+      required:
+      - end
+      - id
+      - start
+    BlockRequest:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 120
+      required:
+      - end
+      - start
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 12
+        status:
+          $ref: '#/components/schemas/BookingStatusEnum'
+        status_label:
+          type: string
+        verification_status:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        artist_response:
+          $ref: '#/components/schemas/ArtistResponseEnum'
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        event_type_label:
+          type: string
+        package_name:
+          type: string
+          maxLength: 100
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          maxLength: 150
+        venue_address:
+          type: string
+        district_name:
+          type: string
+        venue_state:
+          $ref: '#/components/schemas/VenueStateEnum'
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_out_of_state:
+          type: boolean
+        audience_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+          description: Song list, order of service, special requests
+        local_contact:
+          type: string
+          readOnly: true
+        hold_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        artist_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        verification_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        balance_due_at:
+          type: string
+          format: date-time
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        checked_in_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        package_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        travel_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        stay_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        advance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        balance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount_paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount_refunded:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cancellation_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount_due:
+          type: string
+          readOnly: true
+        cancellation_reason:
+          type: string
+          maxLength: 255
+        close_reason:
+          type: string
+          maxLength: 255
+        artist:
+          type: string
+          readOnly: true
+        customer:
+          type: string
+          readOnly: true
+        timeline:
+          type: string
+          readOnly: true
+        payments:
+          type: string
+          readOnly: true
+        has_review:
+          type: string
+          readOnly: true
+        open_dispute:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - advance_amount
+      - amount_due
+      - artist
+      - balance_amount
+      - created_at
+      - customer
+      - end_at
+      - event_type
+      - event_type_label
+      - has_review
+      - id
+      - local_contact
+      - open_dispute
+      - package_name
+      - package_price
+      - payments
+      - service_fee
+      - start_at
+      - status_label
+      - timeline
+      - total
+      - travel_charge
+      - venue_address
+      - venue_lat
+      - venue_lng
+      - venue_name
+      - venue_state
+    BookingRequest:
+      type: object
+      properties:
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 12
+        status:
+          $ref: '#/components/schemas/BookingStatusEnum'
+        status_label:
+          type: string
+          minLength: 1
+        verification_status:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        artist_response:
+          $ref: '#/components/schemas/ArtistResponseEnum'
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        event_type_label:
+          type: string
+          minLength: 1
+        package_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        venue_address:
+          type: string
+          minLength: 1
+        district_name:
+          type: string
+          minLength: 1
+        venue_state:
+          $ref: '#/components/schemas/VenueStateEnum'
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_out_of_state:
+          type: boolean
+        audience_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+          description: Song list, order of service, special requests
+        hold_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        artist_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        verification_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        balance_due_at:
+          type: string
+          format: date-time
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        checked_in_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        package_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        travel_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        stay_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        advance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        balance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount_paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount_refunded:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cancellation_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cancellation_reason:
+          type: string
+          maxLength: 255
+        close_reason:
+          type: string
+          maxLength: 255
+      required:
+      - advance_amount
+      - balance_amount
+      - end_at
+      - event_type
+      - event_type_label
+      - package_name
+      - package_price
+      - service_fee
+      - start_at
+      - status_label
+      - total
+      - travel_charge
+      - venue_address
+      - venue_lat
+      - venue_lng
+      - venue_name
+      - venue_state
+    BookingStatusEnum:
+      enum:
+      - held
+      - expired
+      - pending
+      - closed
+      - confirmed
+      - fully_paid
+      - in_progress
+      - completed
+      - paid_out
+      - cancelled_by_customer
+      - cancelled_by_artist
+      - no_show_reported
+      - no_show_confirmed
+      - disputed
+      - resolved
+      type: string
+      description: |-
+        * `held` - Held (awaiting advance)
+        * `expired` - Expired
+        * `pending` - Pending (verification and artist)
+        * `closed` - Closed (refunded)
+        * `confirmed` - Confirmed
+        * `fully_paid` - Fully paid
+        * `in_progress` - In progress
+        * `completed` - Completed
+        * `paid_out` - Paid out
+        * `cancelled_by_customer` - Cancelled by customer
+        * `cancelled_by_artist` - Cancelled by artist
+        * `no_show_reported` - No-show reported
+        * `no_show_confirmed` - No-show confirmed
+        * `disputed` - Disputed
+        * `resolved` - Resolved
+    CategoryEnum:
+      enum:
+      - solo_singer
+      - worship_leader
+      - duet
+      - choir
+      - worship_band
+      - keyboardist
+      - drummer
+      - octapad
+      - guitarist
+      - bassist
+      - tabla
+      - violinist
+      - flutist
+      type: string
+      description: |-
+        * `solo_singer` - Solo singer
+        * `worship_leader` - Worship leader
+        * `duet` - Duet
+        * `choir` - Choir
+        * `worship_band` - Worship band
+        * `keyboardist` - Keyboardist
+        * `drummer` - Drummer
+        * `octapad` - Octapad player
+        * `guitarist` - Guitarist
+        * `bassist` - Bass guitarist
+        * `tabla` - Tabla player
+        * `violinist` - Violinist
+        * `flutist` - Flautist
+    EventRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          maxLength: 150
+        venue_address:
+          type: string
+        venue_city:
+          type: string
+          maxLength: 80
+        venue_state_name:
+          type: string
+          maxLength: 60
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        organiser_name:
+          type: string
+          maxLength: 120
+        organiser_phone:
+          type: string
+          maxLength: 16
+        church_name:
+          type: string
+          maxLength: 150
+        pastor_name:
+          type: string
+          maxLength: 120
+        pastor_phone:
+          type: string
+          maxLength: 16
+        preferred_artists:
+          type: array
+          items:
+            type: integer
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        audience_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        travel_stay_arrangement:
+          type: string
+          description: Who books travel and stay, and how
+        notes:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        review_notes:
+          type: string
+          readOnly: true
+        quotes:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - end_at
+      - event_type
+      - id
+      - organiser_name
+      - organiser_phone
+      - quotes
+      - review_notes
+      - start_at
+      - status
+      - status_label
+      - travel_stay_arrangement
+      - venue_address
+      - venue_city
+      - venue_name
+      - venue_state_name
+    EventRequestRequest:
+      type: object
+      properties:
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        venue_address:
+          type: string
+          minLength: 1
+        venue_city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        venue_state_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        organiser_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        organiser_phone:
+          type: string
+          minLength: 1
+          maxLength: 16
+        church_name:
+          type: string
+          maxLength: 150
+        pastor_name:
+          type: string
+          maxLength: 120
+        pastor_phone:
+          type: string
+          maxLength: 16
+        preferred_artists:
+          type: array
+          items:
+            type: integer
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        audience_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        travel_stay_arrangement:
+          type: string
+          minLength: 1
+          description: Who books travel and stay, and how
+        notes:
+          type: string
+      required:
+      - end_at
+      - event_type
+      - organiser_name
+      - organiser_phone
+      - start_at
+      - travel_stay_arrangement
+      - venue_address
+      - venue_city
+      - venue_name
+      - venue_state_name
+    EventStatusEnum:
+      enum:
+      - requested
+      - under_verification
+      - quoted
+      - rejected
+      - booked
+      - withdrawn
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `under_verification` - Under verification
+        * `quoted` - Quoted
+        * `rejected` - Rejected
+        * `booked` - Booked
+        * `withdrawn` - Withdrawn
+    EventTypeEnum:
+      enum:
+      - church_wedding
+      - engagement
+      - reception
+      - gospel_meeting
+      - christmas
+      - church_anniversary
+      - baptism
+      - prayer_meeting
+      - memorial
+      - worship_night
+      - convention
+      type: string
+      description: |-
+        * `church_wedding` - Church wedding
+        * `engagement` - Engagement / betrothal
+        * `reception` - Wedding reception
+        * `gospel_meeting` - Gospel meeting / crusade
+        * `christmas` - Christmas program / carols
+        * `church_anniversary` - Church anniversary
+        * `baptism` - Baptism / dedication
+        * `prayer_meeting` - Birthday / housewarming prayer meeting
+        * `memorial` - Memorial service
+        * `worship_night` - Youth / worship night
+        * `convention` - Convention / retreat
+    EventTypesEnum:
+      enum:
+      - church_wedding
+      - engagement
+      - reception
+      - gospel_meeting
+      - christmas
+      - church_anniversary
+      - baptism
+      - prayer_meeting
+      - memorial
+      - worship_night
+      - convention
+      type: string
+      description: |-
+        * `church_wedding` - Church wedding
+        * `engagement` - Engagement / betrothal
+        * `reception` - Wedding reception
+        * `gospel_meeting` - Gospel meeting / crusade
+        * `christmas` - Christmas program / carols
+        * `church_anniversary` - Church anniversary
+        * `baptism` - Baptism / dedication
+        * `prayer_meeting` - Birthday / housewarming prayer meeting
+        * `memorial` - Memorial service
+        * `worship_night` - Youth / worship night
+        * `convention` - Convention / retreat
+    IdTypeEnum:
+      enum:
+      - aadhaar
+      - voter_id
+      - passport
+      - driving_licence
+      - pan
+      type: string
+      description: |-
+        * `aadhaar` - Aadhaar
+        * `voter_id` - Voter ID
+        * `passport` - Passport
+        * `driving_licence` - Driving licence
+        * `pan` - PAN
+    KYC:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusF93Enum'
+          readOnly: true
+        id_type:
+          oneOf:
+          - $ref: '#/components/schemas/IdTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        id_last4:
+          type: string
+          readOnly: true
+          description: Only the last 4 characters are stored
+        has_document:
+          type: string
+          readOnly: true
+        address:
+          type: string
+        district:
+          type: integer
+          nullable: true
+        city:
+          type: string
+          maxLength: 80
+        church_name:
+          type: string
+          maxLength: 150
+        pastor_name:
+          type: string
+          maxLength: 120
+        pastor_phone:
+          type: string
+          maxLength: 16
+        review_notes:
+          type: string
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - address
+      - expires_at
+      - has_document
+      - id_last4
+      - id_type
+      - review_notes
+      - status
+    KYCRequest:
+      type: object
+      properties:
+        id_type:
+          oneOf:
+          - $ref: '#/components/schemas/IdTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        id_number:
+          type: string
+          writeOnly: true
+          minLength: 4
+          maxLength: 20
+        id_document:
+          type: string
+          format: binary
+          writeOnly: true
+        address:
+          type: string
+        district:
+          type: integer
+          nullable: true
+        city:
+          type: string
+          maxLength: 80
+        church_name:
+          type: string
+          maxLength: 150
+        pastor_name:
+          type: string
+          maxLength: 120
+        pastor_phone:
+          type: string
+          maxLength: 16
+      required:
+      - address
+      - id_document
+      - id_number
+      - id_type
+    KindEnum:
+      enum:
+      - image
+      - audio
+      - video_link
+      type: string
+      description: |-
+        * `image` - Image
+        * `audio` - Audio
+        * `video_link` - Video link (YouTube etc.)
+    LanguageEnum:
+      enum:
+      - te
+      - en
+      - ta
+      - hi
+      - kn
+      - ml
+      type: string
+      description: |-
+        * `te` - Telugu
+        * `en` - English
+        * `ta` - Tamil
+        * `hi` - Hindi
+        * `kn` - Kannada
+        * `ml` - Malayalam
+    LanguagesEnum:
+      enum:
+      - te
+      - en
+      - ta
+      - hi
+      - kn
+      - ml
+      type: string
+      description: |-
+        * `te` - Telugu
+        * `en` - English
+        * `ta` - Tamil
+        * `hi` - Hindi
+        * `kn` - Kannada
+        * `ml` - Malayalam
+    Media:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        file:
+          type: string
+          format: uri
+          nullable: true
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        caption:
+          type: string
+          maxLength: 150
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - id
+      - kind
+    MediaRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        file:
+          type: string
+          format: binary
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        caption:
+          type: string
+          maxLength: 150
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - kind
+    MyProfile:
+      type: object
+      description: What an artist can edit about themselves. Verification and rates
+        are admin-only.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        stage_name:
+          type: string
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        tagline:
+          type: string
+          maxLength: 160
+        bio:
+          type: string
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        group_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        home_church:
+          type: string
+          maxLength: 150
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        equipment_provided:
+          type: string
+          description: Sound system, instruments, etc.
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        base_city:
+          type: string
+          maxLength: 80
+        base_district:
+          type: integer
+        base_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        base_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        districts_served:
+          type: array
+          items:
+            type: integer
+        serves_all_districts:
+          type: boolean
+          description: Serves every district in AP and Telangana
+        accepts_out_of_state:
+          type: boolean
+        buffer_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Gap kept free before and after each booking
+        max_bookings_per_day:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_listed:
+          type: boolean
+          description: Artist can pause their listing
+        per_km_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: Set by admin. Empty uses the platform default rate.
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatusEnum'
+          readOnly: true
+        review_notes:
+          type: string
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        reverify_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        agreement_version:
+          type: string
+          readOnly: true
+        agreement_accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        reliability_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        deposit_required:
+          type: boolean
+          readOnly: true
+          description: Phase A group, or everyone after Phase B date
+        deposit_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        required_deposit:
+          type: string
+          readOnly: true
+        deposit_ok:
+          type: string
+          readOnly: true
+        active_strikes:
+          type: string
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        completed_bookings:
+          type: integer
+          readOnly: true
+        has_id_document:
+          type: string
+          readOnly: true
+        reference_name:
+          type: string
+          readOnly: true
+          description: Pastor or past organiser
+        reference_phone:
+          type: string
+          readOnly: true
+        audition_link:
+          type: string
+          format: uri
+          readOnly: true
+        payout_upi:
+          type: string
+          readOnly: true
+        payout_account_name:
+          type: string
+          readOnly: true
+        payout_ifsc:
+          type: string
+          readOnly: true
+      required:
+      - active_strikes
+      - agreement_accepted_at
+      - agreement_version
+      - audition_link
+      - base_city
+      - base_district
+      - base_lat
+      - base_lng
+      - category
+      - completed_bookings
+      - deposit_balance
+      - deposit_ok
+      - deposit_required
+      - event_types
+      - has_id_document
+      - id
+      - languages
+      - payout_account_name
+      - payout_ifsc
+      - payout_upi
+      - per_km_rate
+      - rating_avg
+      - rating_count
+      - reference_name
+      - reference_phone
+      - reliability_score
+      - required_deposit
+      - reverify_due_at
+      - review_notes
+      - slug
+      - stage_name
+      - verification_status
+      - verified_at
+    MyProfileRequest:
+      type: object
+      description: What an artist can edit about themselves. Verification and rates
+        are admin-only.
+      properties:
+        stage_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        tagline:
+          type: string
+          maxLength: 160
+        bio:
+          type: string
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        group_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        home_church:
+          type: string
+          maxLength: 150
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        equipment_provided:
+          type: string
+          description: Sound system, instruments, etc.
+        photo:
+          type: string
+          format: binary
+        base_city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        base_district:
+          type: integer
+        base_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        base_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        districts_served:
+          type: array
+          items:
+            type: integer
+        serves_all_districts:
+          type: boolean
+          description: Serves every district in AP and Telangana
+        accepts_out_of_state:
+          type: boolean
+        buffer_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Gap kept free before and after each booking
+        max_bookings_per_day:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_listed:
+          type: boolean
+          description: Artist can pause their listing
+      required:
+      - base_city
+      - base_district
+      - base_lat
+      - base_lng
+      - category
+      - event_types
+      - languages
+      - stage_name
+    OTPRequestInputRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - phone
+    OTPVerifyInputPreferredLanguageEnum:
+      enum:
+      - en
+      - te
+      type: string
+      description: |-
+        * `en` - en
+        * `te` - te
+    OTPVerifyInputRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+        role:
+          $ref: '#/components/schemas/OTPVerifyInputRoleEnum'
+        full_name:
+          type: string
+          maxLength: 120
+        preferred_language:
+          $ref: '#/components/schemas/OTPVerifyInputPreferredLanguageEnum'
+      required:
+      - code
+      - phone
+    OTPVerifyInputRoleEnum:
+      enum:
+      - customer
+      - artist
+      type: string
+      description: |-
+        * `customer` - customer
+        * `artist` - artist
+    Package:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 30
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        inclusions:
+          type: string
+        is_active:
+          type: boolean
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - duration_minutes
+      - id
+      - name
+      - price
+    PackageRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 30
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        inclusions:
+          type: string
+        is_active:
+          type: boolean
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - duration_minutes
+      - name
+      - price
+    PaginatedArtistCardList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArtistCard'
+    PaginatedBookingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+    PaginatedEventRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventRequest'
+    PaginatedSList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/S'
+    PatchedAvailabilityRuleRequest:
+      type: object
+      properties:
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          minimum: 0
+          maximum: 32767
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        note:
+          type: string
+          maxLength: 100
+    PatchedMediaRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        file:
+          type: string
+          format: binary
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        caption:
+          type: string
+          maxLength: 150
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedMyProfileRequest:
+      type: object
+      description: What an artist can edit about themselves. Verification and rates
+        are admin-only.
+      properties:
+        stage_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        tagline:
+          type: string
+          maxLength: 160
+        bio:
+          type: string
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        group_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        home_church:
+          type: string
+          maxLength: 150
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        equipment_provided:
+          type: string
+          description: Sound system, instruments, etc.
+        photo:
+          type: string
+          format: binary
+        base_city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        base_district:
+          type: integer
+        base_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        base_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        districts_served:
+          type: array
+          items:
+            type: integer
+        serves_all_districts:
+          type: boolean
+          description: Serves every district in AP and Telangana
+        accepts_out_of_state:
+          type: boolean
+        buffer_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Gap kept free before and after each booking
+        max_bookings_per_day:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_listed:
+          type: boolean
+          description: Artist can pause their listing
+    PatchedPackageRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        event_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTypesEnum'
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 30
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        inclusions:
+          type: string
+        is_active:
+          type: boolean
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedRepertoireRequest:
+      type: object
+      properties:
+        song_type:
+          $ref: '#/components/schemas/SongTypeEnum'
+        title:
+          type: string
+          maxLength: 150
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+    PatchedUserRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        preferred_language:
+          $ref: '#/components/schemas/UserPreferredLanguageEnum'
+    Quote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        artist_slug:
+          type: string
+        artist_name:
+          type: string
+        package:
+          type: integer
+        package_name:
+          type: string
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          maxLength: 150
+        venue_address:
+          type: string
+        venue_district:
+          type: integer
+          nullable: true
+        venue_state:
+          $ref: '#/components/schemas/VenueStateEnum'
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_out_of_state:
+          type: boolean
+        distance_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,1})?$
+        travel_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        distance_source:
+          type: string
+          maxLength: 12
+        per_km_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        package_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        travel_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        stay_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        advance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        balance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        expires_at:
+          type: string
+          format: date-time
+        used:
+          type: string
+          readOnly: true
+      required:
+      - advance_amount
+      - artist_name
+      - artist_slug
+      - balance_amount
+      - distance_km
+      - distance_source
+      - end_at
+      - event_type
+      - expires_at
+      - id
+      - package
+      - package_name
+      - package_price
+      - per_km_rate
+      - service_fee
+      - start_at
+      - total
+      - travel_charge
+      - travel_minutes
+      - used
+      - venue_address
+      - venue_lat
+      - venue_lng
+      - venue_name
+      - venue_state
+    QuoteInputRequest:
+      type: object
+      properties:
+        artist:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        package:
+          type: integer
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        start_at:
+          type: string
+          format: date-time
+        venue_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        venue_address:
+          type: string
+          minLength: 1
+          maxLength: 500
+        venue_district:
+          type: integer
+        venue_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        venue_lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+      required:
+      - artist
+      - event_type
+      - package
+      - start_at
+      - venue_address
+      - venue_district
+      - venue_lat
+      - venue_lng
+      - venue_name
+    Repertoire:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        song_type:
+          $ref: '#/components/schemas/SongTypeEnum'
+        title:
+          type: string
+          maxLength: 150
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - id
+      - song_type
+    RepertoireRequest:
+      type: object
+      properties:
+        song_type:
+          $ref: '#/components/schemas/SongTypeEnum'
+        title:
+          type: string
+          maxLength: 150
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - song_type
+    S:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        template:
+          type: string
+          maxLength: 50
+        title:
+          type: string
+          maxLength: 150
+        body:
+          type: string
+        link:
+          type: string
+          maxLength: 200
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - template
+      - title
+    SRequest:
+      type: object
+      properties:
+        template:
+          type: string
+          minLength: 1
+          maxLength: 50
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+        body:
+          type: string
+          minLength: 1
+        link:
+          type: string
+          maxLength: 200
+        is_read:
+          type: boolean
+      required:
+      - body
+      - template
+      - title
+    SongTypeEnum:
+      enum:
+      - hymn
+      - keerthana
+      - contemporary
+      - wedding
+      - carol
+      - gospel
+      - instrumental
+      type: string
+      description: |-
+        * `hymn` - Hymns
+        * `keerthana` - Keerthanalu
+        * `contemporary` - Contemporary worship
+        * `wedding` - Wedding songs
+        * `carol` - Christmas carols
+        * `gospel` - Gospel songs
+        * `instrumental` - Instrumental
+    StatusF93Enum:
+      enum:
+      - not_submitted
+      - pending
+      - changes_requested
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `not_submitted` - Not submitted
+        * `pending` - Pending review
+        * `changes_requested` - Changes requested
+        * `approved` - Approved
+        * `rejected` - Rejected
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          readOnly: true
+        preferred_language:
+          $ref: '#/components/schemas/UserPreferredLanguageEnum'
+        is_verified_customer:
+          type: boolean
+          readOnly: true
+        kyc_status:
+          type: string
+          readOnly: true
+        has_artist_profile:
+          type: string
+          readOnly: true
+        is_suspended:
+          type: boolean
+          readOnly: true
+      required:
+      - has_artist_profile
+      - id
+      - is_suspended
+      - is_verified_customer
+      - kyc_status
+      - phone
+      - role
+    UserPreferredLanguageEnum:
+      enum:
+      - en
+      - te
+      type: string
+      description: |-
+        * `en` - English
+        * `te` - Telugu
+    UserRoleEnum:
+      enum:
+      - customer
+      - artist
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `artist` - Artist
+        * `admin` - Admin
+    VenueStateEnum:
+      enum:
+      - AP
+      - TS
+      - OT
+      type: string
+      description: |-
+        * `AP` - Andhra Pradesh
+        * `TS` - Telangana
+        * `OT` - Other state
+    VerificationStatusEnum:
+      enum:
+      - not_submitted
+      - pending
+      - changes_requested
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `not_submitted` - Not submitted
+        * `pending` - Pending review
+        * `changes_requested` - Changes requested
+        * `approved` - Approved
+        * `rejected` - Rejected
+    VerificationSubmitRequest:
+      type: object
+      properties:
+        id_type:
+          $ref: '#/components/schemas/IdTypeEnum'
+        id_number:
+          type: string
+          minLength: 4
+          maxLength: 20
+        id_document:
+          type: string
+          format: binary
+        reference_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        reference_phone:
+          type: string
+          minLength: 1
+          maxLength: 16
+        audition_link:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        payout_upi:
+          type: string
+          maxLength: 80
+        payout_account_name:
+          type: string
+          maxLength: 120
+        payout_account_number:
+          type: string
+          maxLength: 30
+        payout_ifsc:
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{4}0[A-Z0-9]{6}$
+          - type: string
+            maxLength: 0
+        accept_agreement:
+          type: boolean
+        listing_consent:
+          type: boolean
+      required:
+      - accept_agreement
+      - id_document
+      - id_number
+      - id_type
+      - listing_consent
+      - reference_name
+      - reference_phone
+    VerifyPaymentInputRequest:
+      type: object
+      properties:
+        razorpay_order_id:
+          type: string
+          minLength: 1
+        razorpay_payment_id:
+          type: string
+          minLength: 1
+        razorpay_signature:
+          type: string
+          minLength: 1
+      required:
+      - razorpay_order_id
+      - razorpay_payment_id
+      - razorpay_signature
+    WeekdayEnum:
+      enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      type: integer
+      description: |-
+        * `0` - Monday
+        * `1` - Tuesday
+        * `2` - Wednesday
+        * `3` - Thursday
+        * `4` - Friday
+        * `5` - Saturday
+        * `6` - Sunday
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

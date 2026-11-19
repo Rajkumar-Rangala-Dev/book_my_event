@@ -1,0 +1,38 @@
+"""Notification texts in English and Telugu. Keys are template names; values are (title, body)."""
+
+TEMPLATES = {
+    "en": {
+        "otp": ("Your login code", "{code} is your Book My Event login code. It expires in 10 minutes. Do not share it."),
+        "booking_request_artist": ("New booking request", "New request {ref} for {date}. Please accept or decline by {deadline}."),
+        "booking_pending_customer": ("Advance received", "We received your advance for {ref}. We are verifying the event and waiting for {artist} to respond."),
+        "booking_confirmed": ("Booking confirmed", "{ref} with {artist} on {date} is confirmed."),
+        "booking_closed": ("Booking not confirmed", "{ref} could not be confirmed ({reason}). Your advance of ₹{amount} is being refunded."),
+        "booking_expired": ("Hold expired", "The hold for {ref} expired because the advance was not paid in time."),
+        "balance_due": ("Balance due", "Please pay the balance of ₹{amount} for {ref} by {deadline}."),
+        "cancelled_by_customer": ("Booking cancelled", "{ref} was cancelled by the customer. {detail}"),
+        "cancelled_by_artist": ("Booking cancelled by artist", "{artist} cancelled {ref}. You will get a full refund of ₹{amount}. We will help you find another artist."),
+        "reminder": ("Event reminder", "Reminder: {ref} with {artist} on {date} at {venue}."),
+        "no_checkin": ("Artist has not checked in", "{artist} has not checked in for {ref}, which starts now."),
+        "completed": ("Event completed", "{ref} is complete. Thank you! Please leave a review."),
+        "verification_result": ("Verification update", "Your verification is {status}. {notes}"),
+        "penalty": ("Penalty applied", "A penalty of ₹{amount} was applied for {ref} ({reason})."),
+        "payout": ("Payout released", "Payout of ₹{amount} for {ref} has been released."),
+    },
+    "te": {
+        "otp": ("మీ లాగిన్ కోడ్", "{code} మీ Book My Event లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో ముగుస్తుంది. ఎవరికీ చెప్పకండి."),
+        "booking_request_artist": ("కొత్త బుకింగ్ అభ్యర్థన", "{date} తేదీకి కొత్త అభ్యర్థన {ref}. దయచేసి {deadline} లోపు అంగీకరించండి లేదా తిరస్కరించండి."),
+        "booking_pending_customer": ("అడ్వాన్స్ అందింది", "{ref} కోసం మీ అడ్వాన్స్ అందింది. మేము ఈవెంట్‌ను ధృవీకరిస్తున్నాము, {artist} స్పందన కోసం వేచి ఉన్నాము."),
+        "booking_confirmed": ("బుకింగ్ నిర్ధారించబడింది", "{date} న {artist} తో {ref} నిర్ధారించబడింది."),
+        "booking_closed": ("బుకింగ్ నిర్ధారించబడలేదు", "{ref} నిర్ధారించబడలేదు ({reason}). మీ అడ్వాన్స్ ₹{amount} తిరిగి చెల్లించబడుతోంది."),
+        "booking_expired": ("హోల్డ్ ముగిసింది", "సమయానికి అడ్వాన్స్ చెల్లించనందున {ref} హోల్డ్ ముగిసింది."),
+        "balance_due": ("బ్యాలెన్స్ చెల్లించాలి", "{ref} కోసం ₹{amount} బ్యాలెన్స్‌ను {deadline} లోపు చెల్లించండి."),
+        "cancelled_by_customer": ("బుకింగ్ రద్దు చేయబడింది", "కస్టమర్ {ref} ను రద్దు చేశారు. {detail}"),
+        "cancelled_by_artist": ("కళాకారుడు బుకింగ్ రద్దు చేశారు", "{artist} {ref} ను రద్దు చేశారు. మీకు ₹{amount} పూర్తిగా తిరిగి చెల్లిస్తాము. మరొక కళాకారుడిని కనుగొనడంలో సహాయం చేస్తాము."),
+        "reminder": ("ఈవెంట్ రిమైండర్", "రిమైండర్: {date} న {venue} లో {artist} తో {ref}."),
+        "no_checkin": ("కళాకారుడు చెక్-ఇన్ చేయలేదు", "ఇప్పుడు ప్రారంభమయ్యే {ref} కోసం {artist} చెక్-ఇన్ చేయలేదు."),
+        "completed": ("ఈవెంట్ పూర్తయింది", "{ref} పూర్తయింది. ధన్యవాదాలు! దయచేసి సమీక్ష ఇవ్వండి."),
+        "verification_result": ("ధృవీకరణ సమాచారం", "మీ ధృవీకరణ స్థితి: {status}. {notes}"),
+        "penalty": ("జరిమానా విధించబడింది", "{ref} కోసం ₹{amount} జరిమానా విధించబడింది ({reason})."),
+        "payout": ("చెల్లింపు విడుదలైంది", "{ref} కోసం ₹{amount} చెల్లింపు విడుదలైంది."),
+    },
+}
