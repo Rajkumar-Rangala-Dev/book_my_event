@@ -1,0 +1,18 @@
+# Fly.io image for the API. Same as Dockerfile, except it starts as root so it can
+# take ownership of the Fly volume mounted at /data (Fly mounts volumes owned by root),
+# then runs migrations and Gunicorn as the unprivileged "app" user (uid 10001).
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libpq5 && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /app/staticfiles \
+    && SECRET_KEY=build DATABASE_URL=postgres://x:x@localhost/x python manage.py collectstatic --noinput \
+    && chown -R app:app /app
+EXPOSE 8000
+CMD ["sh", "-c", "mkdir -p /data/media /data/private_media && chown -R app:app /data && setpriv --reuid=10001 --regid=10001 --clear-groups python manage.py migrate --noinput && exec setpriv --reuid=10001 --regid=10001 --clear-groups gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS:-2} --timeout 60 --access-logfile -"]

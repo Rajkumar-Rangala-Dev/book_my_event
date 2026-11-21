@@ -1,0 +1,43 @@
+# Fly.io config for the Django API (live demo).
+# Deploy from this folder: fly deploy
+# Secrets (not in this file): SECRET_KEY, DATABASE_URL (Neon), REDIS_URL (Upstash).
+app = "book-my-event"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile.fly"
+
+# Demo settings. DEBUG=True is required by the fake payment gateway and the on-screen OTP.
+# Do not use this configuration with real customer data.
+[env]
+  ENVIRONMENT = "demo"
+  DEBUG = "True"
+  OTP_DEBUG_ECHO = "True"
+  PAYMENT_PROVIDER = "fake"
+  MAPS_PROVIDER = "haversine"
+  SMS_PROVIDER = "console"
+  MEDIA_ROOT = "/data/media"
+  PRIVATE_MEDIA_ROOT = "/data/private_media"
+  GUNICORN_WORKERS = "2"
+  ALLOWED_HOSTS = "book-my-event.fly.dev"
+  CORS_ALLOWED_ORIGINS = "https://book-my-event-web.fly.dev"
+  CSRF_TRUSTED_ORIGINS = "https://book-my-event-web.fly.dev,https://book-my-event.fly.dev"
+  FRONTEND_URL = "https://book-my-event-web.fly.dev"
+
+# Uploaded photos, audio and KYC files. The root filesystem resets on every restart.
+[[mounts]]
+  source = "bme_data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
