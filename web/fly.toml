@@ -2,7 +2,7 @@
 # Deploy from this folder: fly deploy
 # NEXT_PUBLIC_* values are baked into the build, so changing them needs a redeploy.
 app = "book-my-event-web"
-primary_region = "bom"
+primary_region = "iad"
 
 [build]
   [build.args]

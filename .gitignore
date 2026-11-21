@@ -24,3 +24,5 @@ Thumbs.db
 .gstack/
 web/tsconfig.tsbuildinfo
 .ruff_cache/
+.neon
+.env.local

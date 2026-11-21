@@ -5,6 +5,7 @@ All environment-specific values come from environment variables (see .env.exampl
 from datetime import timedelta
 from pathlib import Path
 
+import mimetypes
 import sys
 
 import environ
@@ -84,6 +85,9 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+# Set to True when DATABASE_URL goes through a transaction-mode pooler such as PgBouncer
+# (Neon's "-pooler" host): server-side cursors do not survive across pooled transactions.
+DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = env.bool("DB_DISABLE_SERVER_SIDE_CURSORS", default=False)
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -103,6 +107,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
+# Slim images have no /etc/mime.types and Python 3.12 does not know these types,
+# so media would be served as application/octet-stream (and blocked cross-origin under nosniff).
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
 MEDIA_ROOT = Path(env("MEDIA_ROOT", default=str(BASE_DIR / "media")))
 # KYC and other private documents are stored outside MEDIA_ROOT and never served publicly.
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
@@ -166,10 +174,17 @@ CORS_ALLOW_HEADERS = [
 
 # --- Cache / Celery -------------------------------------------------------
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6380/0")
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
+# CACHE_BACKEND: redis (default) | database. "database" stores the cache in the
+# django_cache table (run `manage.py createcachetable`) so a deployment can run without Redis.
+CACHE_BACKEND = env("CACHE_BACKEND", default="redis")
+if CACHE_BACKEND == "database":
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
 
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = None
+# Eager mode runs .delay() tasks inline, so no broker is needed. Scheduled (beat) tasks do not run.
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 
 if TESTING:
@@ -218,8 +233,11 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 OTP_DEBUG_ECHO = env.bool("OTP_DEBUG_ECHO", default=False) and DEBUG
 
 # --- Security (production) ------------------------------------------------
-if not DEBUG:
+# Trust X-Forwarded-Proto from the TLS-terminating proxy, so absolute URLs (media links) use https.
+# Always on in production; set BEHIND_TLS_PROXY=True for a DEBUG demo behind a proxy (e.g. Fly.io).
+if not DEBUG or env.bool("BEHIND_TLS_PROXY", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

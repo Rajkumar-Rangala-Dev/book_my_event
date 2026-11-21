@@ -1,8 +1,10 @@
 # Fly.io config for the Django API (live demo).
 # Deploy from this folder: fly deploy
-# Secrets (not in this file): SECRET_KEY, DATABASE_URL (Neon), REDIS_URL (Upstash).
+# Secrets (not in this file): SECRET_KEY, DATABASE_URL (Neon pooled, app traffic),
+# DATABASE_URL_UNPOOLED (Neon direct, used for migrations at startup).
+# Region iad sits next to the Neon database in AWS us-east-2.
 app = "book-my-event"
-primary_region = "bom"
+primary_region = "iad"
 
 [build]
   dockerfile = "Dockerfile.fly"
@@ -16,6 +18,11 @@ primary_region = "bom"
   PAYMENT_PROVIDER = "fake"
   MAPS_PROVIDER = "haversine"
   SMS_PROVIDER = "console"
+  # No Redis or Celery worker in the demo: cache in Postgres, background tasks run inline.
+  CACHE_BACKEND = "database"
+  CELERY_TASK_ALWAYS_EAGER = "True"
+  DB_DISABLE_SERVER_SIDE_CURSORS = "True"
+  BEHIND_TLS_PROXY = "True"
   MEDIA_ROOT = "/data/media"
   PRIVATE_MEDIA_ROOT = "/data/private_media"
   GUNICORN_WORKERS = "2"
