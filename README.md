@@ -21,14 +21,16 @@ Screenshots: [hero](docs/screenshots/hero.png), [flowing staff](docs/screenshots
 
 ## Design system
 
-Light-first, black and white, with champagne gold (`#C6A66B`) reserved for featured artists and premium details. Headings use Plus Jakarta Sans and body text uses Inter. Design tokens and component classes (`btn-primary`, `card`, `card-featured`, `input`, `badge-featured`, etc.) live in `web/src/app/globals.css`.
+"The musician's notebook": warm paper (`#F3ECDF`) with a fibre grain, ink (`#1C1814`), and one accent, Kalamkari madder red (`#A23B2A`), for stamps, featured artists and the main call to action. Headings use Fraunces, body text Inter, labels and prices Courier Prime, margin notes Kalam (Latin) and Timmana (Telugu). Buttons and boxes use hard offset shadows; photos are printed in monochrome with a halftone screen (`.print`, `.halftone`). Design tokens and component classes (`btn-primary`, `card`, `card-featured`, `stamp`, `input`, etc.) live in `web/src/app/globals.css`.
+- **Doodles** (`web/src/components/doodles/`): pen drawings of a veena, harmonium, tabla, dholak, tambourine, bansuri, mic, guitar, keyboard, hymn book and choir, plus the St Thomas cross on a lotus, a Kalamkari buta and a diya. They were generated with the image API, traced to SVG in `web/public/doodles` (`name.svg` fine, `name-bold.svg` for small sizes) and are painted through a CSS mask, so they take the text colour. `InkFilters` adds the pen wobble (`#ink-rough`) and a stop-motion "line boil" (`#ink-boil`, off for reduced motion). To replace a drawing, overwrite both SVG files and update its aspect ratio in `Doodles.tsx`.
+- **SargamLine**: Mayamalavagowla written in Carnatic notation (Telugu swaras, octave dots, slurs, `|` and `||` tala bars), drawn in steps as you scroll. Used on the home page; the older `StaffRibbon` remains on other pages.
 
 - **The Flow of Music** (`web/src/components/animation/StaffRibbon.tsx`): a flowing five-line staff with a treble clef, quarter and eighth notes, beamed pairs and a sharp, drawn in SVG with the Noto Music font (OFL). The staff undulates gently, notes sit on lines and spaces, tilt with the curve, and travel along the staff over time and as you scroll. It appears in the hero, between homepage sections, in the "For artists" section, on How it works, Become an artist and the sign-in panel. Notation is white on dark sections and black on light ones, never gold. It pauses when off-screen and stays still for visitors who prefer reduced motion.
 - **Motion:** Framer Motion (`motion` package) for scroll reveals, page panels, the mobile filter sheet and the gallery lightbox.
 - **Forms:** React Hook Form and Zod on sign-in and the booking flow (`web/src/lib/schemas.ts`). The API validates again.
 - **Icons:** Lucide outline icons. Social icons in the footer are simple custom outlines because Lucide no longer ships brand logos.
 - **Featured artists:** tick **Is featured** on an artist profile in the admin. Featured artists get the gold card and badge and lead the default sort.
-- **Photos:** CC0 placeholders in `web/public/images` (see `CREDITS.md`). Replace them with real, consented photos before launch.
+- **Photos:** AI-generated placeholders of fictional South Indian Christian events in `web/public/images` (see `CREDITS.md`). Replace them with real, consented photos before launch.
 - **Saved artists** are stored in the browser on the device; there is no server-side favourites API yet.
 - Set `NEXT_PUBLIC_SUPPORT_EMAIL` and `NEXT_PUBLIC_SUPPORT_PHONE` for the footer and support page.
 

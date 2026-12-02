@@ -133,7 +133,7 @@ export function StaffRibbon({
   const notesRef = useRef<(SVGGElement | null)[]>([]);
   const wave: Wave = { amp, wavelength, slope, speed };
   const noteCount = NOTE_COUNT;
-  const color = tone === "light" ? "#ffffff" : "#090909";
+  const color = tone === "light" ? "#fbf7ee" : "#1c1814";
 
   // Static first frame, rendered on the server too (rounded values keep hydration identical).
   const t0 = 0;

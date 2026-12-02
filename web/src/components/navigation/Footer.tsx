@@ -30,7 +30,7 @@ const COLUMNS = [
 export function Footer() {
   const { t } = useLang();
   return (
-    <footer className="on-dark bg-ink text-white">
+    <footer className="on-dark grain bg-ink text-white">
       <div className="container-x grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-4">
           <Logo tone="light" />

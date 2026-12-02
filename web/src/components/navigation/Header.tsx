@@ -59,7 +59,7 @@ export function Header() {
   const isActive = (href: string) => (href === "/" || href === "/artist" ? pathname === href : !href.includes("#") && pathname.startsWith(href));
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-white/90 backdrop-blur-xl transition-colors duration-300 ${scrolled ? "border-line" : "border-transparent"}`}>
+    <header className={`sticky top-0 z-40 border-b bg-page/92 backdrop-blur-md transition-colors duration-300 ${scrolled ? "border-ink/20" : "border-transparent"}`}>
       <div className="container-x flex h-[72px] items-center justify-between gap-6">
         <Logo />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -71,7 +71,7 @@ export function Header() {
               className={`relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 hover:text-ink ${isActive(l.href) ? "text-ink" : "text-charcoal/80"}`}
             >
               {l.label}
-              {isActive(l.href) && <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-[1px] h-[1.5px] bg-ink" />}
+              {isActive(l.href) && <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-madder" />}
             </Link>
           ))}
         </nav>
@@ -124,7 +124,7 @@ export function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-line bg-white lg:hidden"
+            className="overflow-hidden border-t border-ink/20 bg-page lg:hidden"
           >
             <div className="container-x py-4">
               {links.map((l) => (

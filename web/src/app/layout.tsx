@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Telugu, Plus_Jakarta_Sans } from "next/font/google";
+import { Courier_Prime, Fraunces, Inter, Kalam, Noto_Sans_Telugu, Timmana } from "next/font/google";
 // Music notation glyphs (treble clef, notes, sharp) for the flowing staff. Only the music subset is loaded.
 import "@fontsource/noto-music/music-400.css";
+import { InkFilters } from "@/components/doodles/InkFilters";
 import { Footer } from "@/components/navigation/Footer";
 import { Header } from "@/components/navigation/Header";
 import { MobileTabBar } from "@/components/navigation/MobileTabBar";
@@ -9,8 +10,15 @@ import { AuthProvider } from "@/lib/auth";
 import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
+// Headings: a soft, slightly wonky old-style serif that reads like letterpress.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT", "WONK", "opsz"], display: "swap" });
+// Body stays a plain sans so forms and prices are easy to read.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+// Labels, prices and stamps: typewriter.
+const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+// Margin notes and sargam doodles: handwriting for Latin, a hand-lettered face for Telugu.
+const kalam = Kalam({ variable: "--font-kalam", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+const teluguHand = Timmana({ variable: "--font-telugu-hand", subsets: ["telugu"], weight: "400", display: "swap" });
 const telugu = Noto_Sans_Telugu({ variable: "--font-telugu", subsets: ["telugu"], weight: ["400", "600"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -21,13 +29,16 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Book My Event" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f3ecdf", width: "device-width", initialScale: 1 };
+
+const fontVars = [fraunces, inter, courier, kalam, teluguHand, telugu].map((f) => f.variable).join(" ");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${jakarta.variable} ${inter.variable} ${telugu.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fontVars} antialiased`}>
       <body className="flex min-h-screen flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+        <InkFilters />
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[5px] focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
         <LangProvider>

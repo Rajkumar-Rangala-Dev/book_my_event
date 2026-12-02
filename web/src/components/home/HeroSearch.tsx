@@ -1,5 +1,4 @@
 "use client";
-
 import { CalendarDays, MapPin, Search, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,7 +7,10 @@ import { todayIst } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { useMeta } from "@/lib/meta";
 
-/** Frosted-glass search panel: location, artist type and event date. */
+const FIELD = "flex items-center gap-3 px-4 py-3 md:py-2.5";
+const FIELD_LABEL = "block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted";
+
+/** Search as a ticket stub: location, artist type and event date, split by perforated lines. */
 export function HeroSearch() {
   const meta = useMeta();
   const { t, lang } = useLang();
@@ -16,7 +18,6 @@ export function HeroSearch() {
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
   const [date, setDate] = useState("");
-
   return (
     <form
       role="search"
@@ -28,12 +29,12 @@ export function HeroSearch() {
         if (date) q.set("date", date);
         router.push(`/artists${q.toString() ? `?${q}` : ""}`);
       }}
-      className="glass grid gap-2 p-2 text-ink md:grid-cols-[1.2fr_1.1fr_1fr_auto]"
+      className="glass grid p-1.5 text-ink md:grid-cols-[1.2fr_1.1fr_1fr_auto]"
     >
-      <label className="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5 md:rounded-l-[12px]">
-        <MapPin className="h-5 w-5 shrink-0 text-charcoal" strokeWidth={1.6} aria-hidden />
+      <label className={`${FIELD} border-b-[1.5px] border-dashed border-ink/30 md:border-b-0 md:border-r-[1.5px]`}>
+        <MapPin className="h-5 w-5 shrink-0 text-madder" strokeWidth={1.6} aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("search.location")}</span>
+          <span className={FIELD_LABEL}>{t("search.location")}</span>
           <select className="w-full appearance-none bg-transparent text-[15px] font-medium outline-none" value={district} onChange={(e) => setDistrict(e.target.value)}>
             <option value="">{t("search.anywhere")}</option>
             {(["AP", "TS"] as const).map((s) => (
@@ -44,24 +45,24 @@ export function HeroSearch() {
           </select>
         </span>
       </label>
-      <label className="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5">
-        <Sparkles className="h-5 w-5 shrink-0 text-charcoal" strokeWidth={1.6} aria-hidden />
+      <label className={`${FIELD} border-b-[1.5px] border-dashed border-ink/30 md:border-b-0 md:border-r-[1.5px]`}>
+        <Sparkles className="h-5 w-5 shrink-0 text-madder" strokeWidth={1.6} aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("search.category")}</span>
+          <span className={FIELD_LABEL}>{t("search.category")}</span>
           <select className="w-full appearance-none bg-transparent text-[15px] font-medium outline-none" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">{t("search.any")}</option>
             {CATEGORY_GROUPS.map((c) => <option key={c.key} value={c.api}>{lang === "te" ? c.te : c.label}</option>)}
           </select>
         </span>
       </label>
-      <label className="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5">
-        <CalendarDays className="h-5 w-5 shrink-0 text-charcoal" strokeWidth={1.6} aria-hidden />
+      <label className={FIELD}>
+        <CalendarDays className="h-5 w-5 shrink-0 text-madder" strokeWidth={1.6} aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("search.date")}</span>
+          <span className={FIELD_LABEL}>{t("search.date")}</span>
           <input type="date" className="w-full bg-transparent text-[15px] font-medium outline-none" min={todayIst(3)} value={date} onChange={(e) => setDate(e.target.value)} />
         </span>
       </label>
-      <button type="submit" className="btn-primary h-auto min-h-14 rounded-xl px-8 md:rounded-[12px]">
+      <button type="submit" className="btn-featured m-1.5 h-auto min-h-14 px-8 text-[15px]">
         <Search className="h-4 w-4" aria-hidden /> {t("search.go")}
       </button>
     </form>

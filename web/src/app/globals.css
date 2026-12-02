@@ -1,130 +1,140 @@
 @import "tailwindcss";
-
 /* ------------------------------------------------------------------
-   Book My Event design tokens.
-   Black and white dominate. Champagne gold is reserved for featured
-   artists, premium badges and selected editorial details only.
-   `danger` is a functional colour for errors and destructive actions.
+   Book My Event design tokens: "the musician's notebook".
+   Warm paper, iron-gall ink and one accent: Kalamkari madder red,
+   used for stamps, featured artists and the main call to action.
+   `white` is remapped to a cream card stock so nothing is screen-white.
+   `gold` is kept as an alias of the accent so older classes still work.
+   `danger` stays a functional colour for errors and destructive actions.
 ------------------------------------------------------------------- */
 @theme {
-  --color-ink: #090909;
-  --color-ink-2: #171717;
-  --color-charcoal: #333333;
-  --color-muted: #777777;
-  --color-line: #e8e8e8;
-  --color-paper: #f7f7f7;
-  --color-gold: #c6a66b;
-  --color-gold-soft: #f4eee2;
-  --color-danger: #b42318;
-
-  --font-display: var(--font-jakarta), var(--font-telugu), system-ui, sans-serif;
+  --color-white: #fbf7ee;
+  --color-ink: #1c1814;
+  --color-ink-2: #2a241e;
+  --color-charcoal: #3d362e;
+  --color-muted: #75695b;
+  --color-line: #d9ccb4;
+  --color-paper: #ebe1cd;
+  --color-page: #f3ecdf;
+  --color-madder: #a23b2a;
+  --color-madder-soft: #f1ddd2;
+  --color-gold: #a23b2a;
+  --color-gold-soft: #f1ddd2;
+  --color-danger: #9b1c12;
+  --font-display: var(--font-fraunces), var(--font-telugu), Georgia, serif;
   --font-sans: var(--font-inter), var(--font-telugu), system-ui, sans-serif;
-
-  --radius-card: 14px;
+  --font-hand: var(--font-kalam), var(--font-telugu-hand), cursive;
+  --font-mono: var(--font-courier), var(--font-telugu), ui-monospace, monospace;
+  --radius-card: 6px;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-hard: 3px 3px 0 #1c1814;
 }
-
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
 }
-
 body {
-  background: #fff;
+  /* Paper: a fibre grain painted once behind everything (cheaper than a fixed overlay) */
+  background-color: var(--color-page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.38'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
   text-rendering: optimizeLegibility;
 }
-
-::selection {
-  background: var(--color-ink);
-  color: #fff;
+/* Ink sections get the same grain, lightened */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .9 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.14'/%3E%3C/svg%3E");
 }
-
+::selection {
+  background: var(--color-madder);
+  color: var(--color-white);
+}
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-madder);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .on-dark :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--color-white);
 }
-
 @layer components {
   /* Typography */
   .display {
-    @apply font-display font-bold tracking-[-0.035em] leading-[0.98];
+    @apply font-display font-semibold tracking-[-0.025em] leading-[0.98];
+    font-variation-settings: "SOFT" 100, "WONK" 1;
   }
   .h2 {
-    @apply font-display text-3xl font-bold tracking-[-0.025em] leading-tight md:text-[2.75rem];
+    @apply font-display text-3xl font-semibold tracking-[-0.02em] leading-[1.08] md:text-[2.75rem];
+    font-variation-settings: "SOFT" 100, "WONK" 1;
   }
   .h3 {
-    @apply font-display text-xl font-bold tracking-[-0.015em];
+    @apply font-display text-xl font-semibold tracking-[-0.01em];
+    font-variation-settings: "SOFT" 100;
   }
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-muted;
+    @apply font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-madder md:tracking-[0.2em];
   }
   .lead {
     @apply text-base leading-relaxed text-charcoal md:text-lg;
   }
-  .price {
-    @apply font-sans font-bold tracking-tight tabular-nums;
+  .hand {
+    @apply font-hand;
   }
-
-  /* Buttons: 48px tall, 200ms transitions */
+  .price {
+    @apply font-mono font-bold tracking-tight tabular-nums;
+  }
+  /* Buttons: 48px tall, printed-block look with a hard offset shadow that presses in */
   .btn-primary, .btn-secondary, .btn-featured, .btn-light, .btn-outline-light, .btn-danger {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold
-      transition duration-200 ease-out select-none
-      disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98];
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-[5px] border-[1.5px] border-ink px-6 text-sm font-semibold
+      shadow-[3px_3px_0_var(--color-ink)] transition-[translate,box-shadow,background-color,color] duration-150 ease-out select-none
+      hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)]
+      active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)]
+      disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-primary {
-    @apply bg-ink text-white hover:bg-charcoal;
+    @apply bg-ink text-white hover:bg-ink-2;
   }
   .btn-secondary {
-    @apply border border-ink bg-white text-ink hover:bg-ink hover:text-white;
-  }
-  .btn-featured {
-    /* Restrained gold detailing for premium actions */
-    @apply border border-gold bg-ink text-white hover:bg-ink-2 hover:text-gold;
-  }
-  .btn-light {
     @apply bg-white text-ink hover:bg-paper;
   }
+  .btn-featured {
+    @apply bg-madder text-white;
+  }
+  .btn-light {
+    @apply border-white bg-white text-ink shadow-[3px_3px_0_var(--color-madder)] hover:shadow-[4px_4px_0_var(--color-madder)] active:shadow-[1px_1px_0_var(--color-madder)];
+  }
   .btn-outline-light {
-    @apply border border-white/40 text-white hover:border-white hover:bg-white hover:text-ink;
+    @apply border-white/70 bg-transparent text-white shadow-none hover:bg-white hover:text-ink hover:shadow-none active:shadow-none;
   }
   .btn-danger {
-    @apply border border-danger/40 bg-white text-danger hover:bg-danger hover:text-white;
+    @apply border-danger bg-white text-danger shadow-[3px_3px_0_var(--color-danger)] hover:bg-danger hover:text-white hover:shadow-[4px_4px_0_var(--color-danger)];
   }
   .btn-sm {
     @apply h-10 px-4 text-[13px];
   }
   .link {
-    @apply font-medium text-ink underline decoration-line underline-offset-4 transition hover:decoration-ink;
+    @apply font-medium text-ink underline decoration-madder/50 decoration-[1.5px] underline-offset-4 transition hover:decoration-madder;
   }
-
   /* Surfaces */
   .card {
-    @apply rounded-[var(--radius-card)] border border-line bg-white;
+    @apply rounded-[var(--radius-card)] border border-ink/25 bg-white;
   }
   .card-featured {
-    @apply rounded-[var(--radius-card)] border border-gold bg-white shadow-[0_0_0_3px_var(--color-gold-soft)];
+    @apply rounded-[var(--radius-card)] border-[1.5px] border-madder bg-white;
   }
   .panel {
     @apply rounded-[var(--radius-card)] bg-paper;
   }
   .glass {
-    @apply rounded-[18px] border border-white/30 bg-white/75 shadow-[0_24px_60px_-28px_rgb(0_0_0/0.45)] backdrop-blur-xl;
+    @apply rounded-[8px] border-[1.5px] border-ink bg-white shadow-[4px_4px_0_var(--color-ink)];
   }
-
   /* Forms: 50px controls */
   .label {
     @apply mb-2 block text-[13px] font-medium text-ink;
   }
   .input {
-    @apply h-[50px] w-full rounded-xl border border-line bg-white px-4 text-[15px] text-ink placeholder:text-muted/70
-      outline-none transition duration-200 hover:border-charcoal/40 focus:border-ink focus:ring-4 focus:ring-ink/5
+    @apply h-[50px] w-full rounded-[5px] border border-ink/30 bg-white px-4 text-[15px] text-ink placeholder:text-muted/80
+      outline-none transition duration-200 hover:border-ink/60 focus:border-ink focus:shadow-[2px_2px_0_var(--color-ink)]
       disabled:bg-paper disabled:text-muted aria-[invalid=true]:border-danger;
   }
   textarea.input {
@@ -133,84 +143,140 @@ body {
   select.input {
     appearance: none;
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23090909' stroke-width='1.6' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231c1814' stroke-width='1.6' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-size: 16px;
     background-position: right 16px center;
     background-repeat: no-repeat;
   }
   input[type="file"].input {
-    @apply h-auto py-2.5 file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white;
+    @apply h-auto py-2.5 file:mr-3 file:rounded-[4px] file:border-0 file:bg-ink file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white;
   }
   .check {
-    @apply h-5 w-5 shrink-0 rounded border-line accent-ink;
+    @apply h-5 w-5 shrink-0 rounded-[3px] border-line accent-ink;
   }
-
   /* Badges */
   .badge {
-    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-charcoal;
+    @apply inline-flex h-7 items-center gap-1.5 rounded-[4px] border border-ink/30 bg-white px-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-charcoal;
   }
   .badge-dark {
-    @apply inline-flex h-7 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-semibold text-white;
+    @apply inline-flex h-7 items-center gap-1.5 rounded-[4px] bg-ink px-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white;
+  }
+  /* Rubber stamp: uneven red ink, slightly rotated. Used for "Featured" and "Verified". */
+  /* Only the stamp's frame goes through the pen filter, so the lettering stays crisp. */
+  .stamp, .badge-featured {
+    @apply relative inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-madder;
+    transform: rotate(-4deg);
+  }
+  .stamp::before, .badge-featured::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid currentColor;
+    border-radius: inherit;
+    filter: url(#ink-rough);
+    pointer-events: none;
   }
   .badge-featured {
-    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-gold bg-ink px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold;
+    @apply bg-white/90;
   }
-
   .container-x {
     @apply mx-auto w-full max-w-[1240px] px-5 md:px-8;
   }
 }
-
-/* Editorial image treatment: slow zoom on hover */
+/*
+ * Hand-drawn outline: a wobbly ink border drawn on a pseudo-element, so the filter never touches the text inside.
+ * Use on any positioned box. Browsers without SVG filter support get a straight line.
+ */
+.sketch {
+  position: relative;
+  border-color: transparent !important;
+}
+.sketch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--color-ink);
+  border-radius: inherit;
+  filter: url(#ink-rough);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Photos printed on paper: monochrome, contrasty, warmed towards the stock */
+.print {
+  filter: grayscale(1) contrast(1.15) brightness(1.03) sepia(0.22);
+}
+/* Halftone dot screen over a printed photo */
+.halftone {
+  position: relative;
+}
+.halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(28 24 20 / 0.2) 0.7px, transparent 1.1px);
+  background-size: 3px 3px;
+  mix-blend-mode: multiply;
+}
+/* A strip of paper tape holding a print to the page */
+.tape::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 3;
+  width: 84px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(214 196 158 / 0.8);
+  box-shadow: 0 1px 1px rgb(28 24 20 / 0.12);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 45%);
+  pointer-events: none;
+}
+/* Photos develop a little colour back when you look closer */
 .zoom-img {
-  transition: transform 700ms var(--ease-out-soft);
+  transition: transform 700ms var(--ease-out-soft), filter 500ms ease;
 }
 .group:hover .zoom-img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
-
+.group:hover .zoom-img.print {
+  filter: grayscale(0.55) contrast(1.1) sepia(0.3);
+}
 /*
- * Profile card "pop out": the card lifts towards the viewer with a soft, growing shadow.
- * A long ease-out and a slower return keep it smooth rather than springy.
- * Also triggered by keyboard focus inside the card. Only on devices that can hover.
+ * Profile card lift: the card rises off the page and casts a hard printed shadow.
+ * Also triggered by keyboard focus inside the card. Hover only on devices that can hover.
  */
 .card-pop {
-  transform: translate3d(0, 0, 0) scale(1);
-  box-shadow: 0 1px 2px rgb(9 9 9 / 0.04);
-  transition:
-    transform 520ms var(--ease-out-soft),
-    box-shadow 520ms var(--ease-out-soft),
-    border-color 300ms ease;
-  will-change: transform;
-  backface-visibility: hidden;
+  transition: translate 220ms var(--ease-out-soft), rotate 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft);
 }
 @media (hover: hover) {
   .card-pop:hover {
-    transform: translate3d(0, -8px, 0) scale(1.025);
-    box-shadow:
-      0 2px 6px rgb(9 9 9 / 0.05),
-      0 28px 56px -22px rgb(9 9 9 / 0.38);
+    translate: -3px -4px;
+    rotate: -0.4deg;
+    box-shadow: 6px 7px 0 var(--color-ink);
     z-index: 2;
-  }
-  .card:is(.card-pop):hover {
-    border-color: #d6d6d6;
   }
 }
 .card-pop:focus-within {
-  transform: translate3d(0, -8px, 0) scale(1.025);
-  box-shadow: 0 28px 56px -22px rgb(9 9 9 / 0.38);
+  translate: -3px -4px;
+  box-shadow: 6px 7px 0 var(--color-ink);
   z-index: 2;
-}
-.card-featured.card-pop {
-  box-shadow: 0 0 0 3px var(--color-gold-soft);
 }
 .card-featured.card-pop:hover,
 .card-featured.card-pop:focus-within {
-  box-shadow:
-    0 0 0 3px var(--color-gold-soft),
-    0 28px 56px -22px rgb(9 9 9 / 0.38);
+  box-shadow: 6px 7px 0 var(--color-madder);
 }
-
+/* Stop-motion wiggle for doodles: stepped, like redrawn frames */
+@keyframes jiggle {
+  0% { transform: rotate(-4deg); }
+  33% { transform: rotate(3deg) translateY(-1px); }
+  66% { transform: rotate(-1deg) translateX(1px); }
+  100% { transform: rotate(-4deg); }
+}
+.group:hover .doodle-jiggle {
+  animation: jiggle 0.45s steps(1) infinite;
+}
 @keyframes drift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
   50% { transform: translate3d(6px, -14px, 0) rotate(8deg); }
@@ -218,8 +284,8 @@ body {
 .note-drift {
   animation: drift 7s ease-in-out infinite;
 }
-
 @media (prefers-reduced-motion: reduce) {
+  .boil { filter: url(#ink-rough) !important; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
@@ -227,12 +293,10 @@ body {
     scroll-behavior: auto !important;
   }
 }
-
 .leaflet-container {
-  border-radius: 14px;
+  border-radius: 6px;
   font-family: var(--font-sans);
 }
-
 /* Hide scrollbars on horizontal chip rows while keeping them scrollable */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
