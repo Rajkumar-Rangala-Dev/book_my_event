@@ -1,4 +1,4 @@
-# Book My Event
+# Prazio
 
 Booking platform for verified Christian singers and musicians in Andhra Pradesh and Telangana.
 Product requirements: [docs/PRD.md](docs/PRD.md).

@@ -1,4 +1,4 @@
-"""Django settings for Book My Event.
+"""Django settings for Prazio.
 
 All environment-specific values come from environment variables (see .env.example).
 """
@@ -154,7 +154,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Book My Event API",
+    "TITLE": "Prazio API",
     "DESCRIPTION": "Booking API for verified Christian singers and musicians in Andhra Pradesh and Telangana.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -226,7 +226,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Book My Event <no-reply@bookmyevent.example>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Prazio <no-reply@prazio.example>")
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 # Only for local development: return the OTP in the API response so it can be tested without SMS.

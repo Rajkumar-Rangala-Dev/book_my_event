@@ -23,10 +23,10 @@ const telugu = Noto_Sans_Telugu({ variable: "--font-telugu", subsets: ["telugu"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "Book My Event · Verified Christian singers & musicians", template: "%s · Book My Event" },
+  title: { default: "Prazio · Verified Christian singers & musicians", template: "%s · Prazio" },
   description:
     "Discover and book verified Christian singers, worship leaders, choirs and bands for church weddings, gospel meetings and Christmas programs across Andhra Pradesh and Telangana.",
-  openGraph: { type: "website", siteName: "Book My Event" },
+  openGraph: { type: "website", siteName: "Prazio" },
 };
 
 export const viewport: Viewport = { themeColor: "#f3ecdf", width: "device-width", initialScale: 1 };

@@ -1,4 +1,4 @@
-# Book My Event — Product Requirements Document
+# Prazio — Product Requirements Document
 
 | Field | Value |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-Book My Event is a marketplace where customers book **verified** singers and musicians for **Christian weddings and Christian events**. Bookings are open across **all of Andhra Pradesh and Telangana**. Events in other states are accepted **on request only**.
+Prazio is a marketplace where customers book **verified** singers and musicians for **Christian weddings and Christian events**. Bookings are open across **all of Andhra Pradesh and Telangana**. Events in other states are accepted **on request only**.
 
 The platform verifies every artist, builds a portfolio for them, and **verifies every customer and every event** before an artist is committed. This protects artists from fake, unsafe, or unpaid events, whether the event is in-state or out-of-state.
 

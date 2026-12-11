@@ -92,7 +92,7 @@ export default function VerificationPage() {
         </section>
         <section className="panel space-y-3 p-6 text-sm">
           <label className="flex items-start gap-3"><input type="checkbox" name="accept_agreement" required className="mt-1 h-5 w-5" /> <span>I accept the <Link href="/policies#artists" target="_blank" className="underline">artist agreement and code of conduct</Link>, including the cancellation penalties and the security deposit.</span></label>
-          <label className="flex items-start gap-3"><input type="checkbox" name="listing_consent" required className="mt-1 h-5 w-5" /> <span>I agree to be listed on Book My Event and for my profile, photos and recordings to be shown to customers.</span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" name="listing_consent" required className="mt-1 h-5 w-5" /> <span>I agree to be listed on Prazio and for my profile, photos and recordings to be shown to customers.</span></label>
           {errors.non_field_errors && <p className="text-danger">{errors.non_field_errors}</p>}
         </section>
         <button type="submit" className="btn-primary !px-8 !py-3" disabled={busy}>{busy ? "Submitting…" : "Submit for verification"}</button>

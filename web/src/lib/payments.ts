@@ -41,7 +41,7 @@ export async function payOrder(
       order_id: order.order_id,
       amount: order.amount_paise,
       currency: order.currency,
-      name: "Book My Event",
+      name: "Prazio",
       description: prefill.description,
       prefill: { name: prefill.name, contact: prefill.phone },
       theme: { color: "#F2C14E" },

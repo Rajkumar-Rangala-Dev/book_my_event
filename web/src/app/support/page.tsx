@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "Customer support" };
 
-const EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@bookmyevent.in";
+const EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@prazio.in";
 const PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE || "";
 
 const FAQ = [

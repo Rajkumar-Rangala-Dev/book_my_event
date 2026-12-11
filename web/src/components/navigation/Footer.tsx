@@ -18,7 +18,7 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { Logo } from "./Logo";
 
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@bookmyevent.in";
+const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@prazio.in";
 const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE || "";
 
 const COLUMNS = [
@@ -66,7 +66,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-white/40 md:flex-row">
-          <p>© {new Date().getFullYear()} Book My Event. Serving every district of Andhra Pradesh and Telangana.</p>
+          <p>© {new Date().getFullYear()} Prazio. Serving every district of Andhra Pradesh and Telangana.</p>
           <p>Other states by verified request.</p>
         </div>
       </div>

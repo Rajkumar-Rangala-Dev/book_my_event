@@ -49,8 +49,8 @@ api_v1 = [
     path("", include(router.urls)),
 ]
 
-admin.site.site_header = "Book My Event · Admin"
-admin.site.site_title = "Book My Event"
+admin.site.site_header = "Prazio · Admin"
+admin.site.site_title = "Prazio"
 admin.site.index_title = "Verification and operations"
 
 urlpatterns = [

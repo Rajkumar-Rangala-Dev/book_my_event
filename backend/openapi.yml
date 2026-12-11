@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Book My Event API
+  title: Prazio API
   version: 1.0.0
   description: Booking API for verified Christian singers and musicians in Andhra
     Pradesh and Telangana.

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/animation/Reveal";
 
 export const metadata: Metadata = {
   title: "Become an artist",
-  description: "Join Book My Event as a verified Christian singer or musician and receive bookings from churches and families across Andhra Pradesh and Telangana.",
+  description: "Join Prazio as a verified Christian singer or musician and receive bookings from churches and families across Andhra Pradesh and Telangana.",
 };
 
 const BENEFITS = [

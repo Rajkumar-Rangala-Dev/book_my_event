@@ -124,7 +124,7 @@ export default async function ArtistPage({ params, searchParams }: Props) {
         <div className="container-x flex min-h-[460px] flex-col justify-end pb-12 pt-24 md:min-h-[560px] md:pb-16">
           <div className="flex flex-wrap items-center gap-2">
             {featured && <span className="badge-featured">Featured artist</span>}
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold text-ink"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />Verified by Book My Event</span>
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold text-ink"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />Verified by Prazio</span>
           </div>
           <h1 className="display mt-6 text-5xl md:text-7xl lg:text-8xl">{a.stage_name}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/80">{a.tagline || a.category_label}</p>

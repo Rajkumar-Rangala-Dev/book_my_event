@@ -1,4 +1,4 @@
-/* Typed client for the Book My Event API. Used by web now and mirrored by the mobile apps later. */
+/* Typed client for the Prazio API. Used by web now and mirrored by the mobile apps later. */
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
 /* Server components may need a different host (e.g. inside Docker). */

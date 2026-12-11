@@ -2,7 +2,7 @@
 
 TEMPLATES = {
     "en": {
-        "otp": ("Your login code", "{code} is your Book My Event login code. It expires in 10 minutes. Do not share it."),
+        "otp": ("Your login code", "{code} is your Prazio login code. It expires in 10 minutes. Do not share it."),
         "booking_request_artist": ("New booking request", "New request {ref} for {date}. Please accept or decline by {deadline}."),
         "booking_pending_customer": ("Advance received", "We received your advance for {ref}. We are verifying the event and waiting for {artist} to respond."),
         "booking_confirmed": ("Booking confirmed", "{ref} with {artist} on {date} is confirmed."),
@@ -19,7 +19,7 @@ TEMPLATES = {
         "payout": ("Payout released", "Payout of ₹{amount} for {ref} has been released."),
     },
     "te": {
-        "otp": ("మీ లాగిన్ కోడ్", "{code} మీ Book My Event లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో ముగుస్తుంది. ఎవరికీ చెప్పకండి."),
+        "otp": ("మీ లాగిన్ కోడ్", "{code} మీ Prazio లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో ముగుస్తుంది. ఎవరికీ చెప్పకండి."),
         "booking_request_artist": ("కొత్త బుకింగ్ అభ్యర్థన", "{date} తేదీకి కొత్త అభ్యర్థన {ref}. దయచేసి {deadline} లోపు అంగీకరించండి లేదా తిరస్కరించండి."),
         "booking_pending_customer": ("అడ్వాన్స్ అందింది", "{ref} కోసం మీ అడ్వాన్స్ అందింది. మేము ఈవెంట్‌ను ధృవీకరిస్తున్నాము, {artist} స్పందన కోసం వేచి ఉన్నాము."),
         "booking_confirmed": ("బుకింగ్ నిర్ధారించబడింది", "{date} న {artist} తో {ref} నిర్ధారించబడింది."),
