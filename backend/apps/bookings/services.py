@@ -45,6 +45,29 @@ def _role(user):
     return "admin" if user.is_staff else user.role
 
 
+def notify_target(booking: Booking, user: User, *, order: bool = False) -> dict:
+    """Where a booking notification opens for this recipient: `link` (website path) and `data` (for mobile apps,
+    so they can route without parsing URLs). `order=True` sends customers to the whole order when there is one."""
+    if user.pk == booking.artist.user_id:
+        return {"link": f"/artist/bookings/{booking.pk}",
+                "data": {"type": "booking", "id": str(booking.pk), "role": "artist"}}
+    if order and booking.order_id:
+        return {"link": f"/orders/{booking.order_id}",
+                "data": {"type": "order", "id": str(booking.order_id), "role": "customer",
+                         "booking_id": str(booking.pk)}}
+    data = {"type": "booking", "id": str(booking.pk), "role": "customer"}
+    if booking.order_id:
+        data["order_id"] = str(booking.order_id)
+    return {"link": f"/bookings/{booking.pk}", "data": data}
+
+
+def earnings_target(booking: Booking | None = None) -> dict:
+    data = {"type": "earnings", "role": "artist"}
+    if booking is not None:
+        data["booking_id"] = str(booking.pk)
+    return {"link": "/artist/earnings", "data": data}
+
+
 def _lock_artist(artist_id) -> ArtistProfile:
     return ArtistProfile.objects.select_for_update().get(pk=artist_id)
 
@@ -332,7 +355,7 @@ def _on_advance_paid(booking: Booking, payment: Payment, amount: Decimal | None 
             booking.save(update_fields=["close_reason"])
             _refund(booking, amount, "Hold expired and slot was taken", [payment])
             notify(booking.customer, "booking_closed", ref=booking.reference, reason="hold expired",
-                   amount=amount, link=f"/bookings/{booking.pk}")
+                   amount=amount, **notify_target(booking, booking.customer))
             return
     elif booking.status != BookingStatus.HELD:
         _refund(booking, amount, f"Payment received while booking was {booking.status}", [payment])
@@ -367,9 +390,10 @@ def _on_advance_paid(booking: Booking, payment: Payment, amount: Decimal | None 
             approve_event(booking.pk, None, "Verified through out-of-state request", _locked=booking)
 
     notify(booking.artist.user, "booking_request_artist", ref=booking.reference, date=_fmt(booking.start_at),
-           deadline=_fmt(booking.artist_deadline), link=f"/artist/bookings/{booking.pk}")
+           deadline=_fmt(booking.artist_deadline), **notify_target(booking, booking.artist.user))
+    # The payment covered the whole order, so customers land on the order when there is one.
     notify(customer, "booking_pending_customer", ref=booking.reference, artist=booking.artist.stage_name,
-           link=f"/bookings/{booking.pk}", sms=False)
+           sms=False, **notify_target(booking, customer, order=True))
 
 
 def _refund(booking: Booking, amount: Decimal, reason: str, payments=None):
@@ -430,7 +454,7 @@ def _maybe_confirm(booking: Booking):
         transition(booking, BookingStatus.FULLY_PAID, reason="Paid in full")
     for user in (booking.customer, booking.artist.user):
         notify(user, "booking_confirmed", ref=booking.reference, artist=booking.artist.stage_name,
-               date=_fmt(booking.start_at), link=f"/bookings/{booking.pk}")
+               date=_fmt(booking.start_at), **notify_target(booking, user))
 
 
 def _close_pending(booking: Booking, reason: str, actor=None):
@@ -441,7 +465,7 @@ def _close_pending(booking: Booking, reason: str, actor=None):
     refundable = booking.amount_paid - booking.amount_refunded
     _refund(booking, refundable, reason)
     notify(booking.customer, "booking_closed", ref=booking.reference, reason=reason, amount=refundable,
-           link=f"/bookings/{booking.pk}")
+           **notify_target(booking, booking.customer))
 
 
 @transaction.atomic
@@ -562,7 +586,7 @@ def _customer_cancel(booking: Booking, actor, reason: str, *, forced_fee: bool =
     if not was_hold:
         detail = f"You will receive ₹{share} as a cancellation fee." if fee > 0 else "No fee applies."
         notify(booking.artist.user, "cancelled_by_customer", ref=booking.reference, detail=detail,
-               link=f"/artist/bookings/{booking.pk}")
+               **notify_target(booking, booking.artist.user))
 
 
 @transaction.atomic
@@ -586,7 +610,7 @@ def artist_cancel(booking_id, artist_user: User, reason: str) -> Booking:
     if preview["penalty_reason"]:
         apply_penalty(booking, preview["penalty_reason"], preview["penalty"])
     notify(booking.customer, "cancelled_by_artist", ref=booking.reference, artist=booking.artist.stage_name,
-           amount=refund, link=f"/bookings/{booking.pk}")
+           amount=refund, **notify_target(booking, booking.customer))
     recalculate_reliability(booking.artist_id)
     return booking
 
@@ -608,7 +632,7 @@ def apply_penalty(booking: Booking, reason: str, amount: Decimal) -> Penalty | N
         User.objects.filter(pk=artist.user_id).update(
             is_suspended=True, suspension_reason="Strike limit reached; pending admin review")
     notify(artist.user, "penalty", ref=booking.reference, amount=amount, reason=penalty.get_reason_display(),
-           link="/artist/earnings")
+           **earnings_target(booking))
     return penalty
 
 
@@ -652,7 +676,7 @@ def _complete(booking: Booking, actor, reason: str):
     artist = ArtistProfile.objects.select_for_update().get(pk=booking.artist_id)
     artist.completed_bookings += 1
     artist.save(update_fields=["completed_bookings"])
-    notify(booking.customer, "completed", ref=booking.reference, link=f"/bookings/{booking.pk}", sms=False)
+    notify(booking.customer, "completed", ref=booking.reference, sms=False, **notify_target(booking, booking.customer))
     recalculate_reliability(booking.artist_id)
 
 
@@ -760,7 +784,7 @@ def mark_payout_paid(payout_id, admin: User, provider_ref: str = "") -> Payout:
         booking = _lock_booking(payout.booking_id)
         if booking.status in (BookingStatus.COMPLETED, BookingStatus.RESOLVED):
             transition(booking, BookingStatus.PAID_OUT, admin, "Payout released", amount=payout.net)
-        notify(payout.artist.user, "payout", ref=booking.reference, amount=payout.net, link="/artist/earnings")
+        notify(payout.artist.user, "payout", ref=booking.reference, amount=payout.net, **earnings_target(booking))
     return payout
 
 

@@ -3,15 +3,21 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts.api import KYCView, MeView, OTPRequestView, OTPVerifyView
 from apps.artists import api as artists_api
 from apps.bookings import api as bookings_api
 from apps.core.api import HealthView, MetaView
-from apps.core.admin_views import private_document
+from apps.core.admin_views import private_document, rate_limited_admin_login
+from apps.core.permissions import IsDebugOrStaff
 from apps.payments import api as payments_api
+
+DOCS_ACCESS = {"permission_classes": [IsDebugOrStaff],
+               "authentication_classes": [JWTAuthentication, SessionAuthentication]}
 
 # Accept URLs with or without a trailing slash so web and mobile clients can use either.
 router = DefaultRouter()
@@ -44,8 +50,9 @@ api_v1 = [
     path("payments/<uuid:payment_id>/verify", payments_api.VerifyPaymentView.as_view()),
     path("payments/<uuid:payment_id>/simulate", payments_api.SimulatePaymentView.as_view()),
     path("webhooks/razorpay", payments_api.RazorpayWebhookView.as_view()),
-    path("schema", SpectacularAPIView.as_view(), name="schema"),
-    path("docs", SpectacularSwaggerView.as_view(url_name="schema")),
+    # Docs: open when DEBUG, otherwise staff only (JWT, or the admin session cookie when opened in a browser).
+    path("schema", SpectacularAPIView.as_view(**DOCS_ACCESS), name="schema"),
+    path("docs", SpectacularSwaggerView.as_view(url_name="schema", **DOCS_ACCESS)),
     path("", include(router.urls)),
 ]
 
@@ -53,9 +60,13 @@ admin.site.site_header = "Prazio · Admin"
 admin.site.site_title = "Prazio"
 admin.site.index_title = "Verification and operations"
 
+ADMIN_URL = settings.ADMIN_URL  # "admin/" unless ADMIN_URL is set
+
 urlpatterns = [
-    path("admin/private/<path:name>", private_document, name="private-document"),
-    path("admin/", admin.site.urls),
+    path(f"{ADMIN_URL}private/<path:name>", private_document, name="private-document"),
+    # Same path as the admin's own login URL, so reverse("admin:login") and redirects land here.
+    path(f"{ADMIN_URL}login/", rate_limited_admin_login),
+    path(ADMIN_URL, admin.site.urls),
     path("api/v1/", include(api_v1)),
 ]
 

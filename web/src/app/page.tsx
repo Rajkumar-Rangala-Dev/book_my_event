@@ -20,25 +20,36 @@ import { HeroCopy, HeroNote } from "@/components/home/HeroCopy";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { serverGet } from "@/lib/api";
 import { CATEGORY_GROUPS, EVENT_SHOWCASE, MUSICIAN_CATEGORIES, SINGER_CATEGORIES } from "@/lib/catalog";
+import { daysLabel, percent, serverRules } from "@/lib/rules";
 import type { ArtistCard as Card, LatestReview, Paged } from "@/lib/types";
 
-const STEPS = [
-  { n: "1", title: "Discover artists", body: "Search by district, date and occasion. Only verified artists who are free at your time appear." },
-  { n: "2", title: "Compare and select", body: "Listen to samples, read real reviews and see the full price, including travel, before you commit." },
-  { n: "3", title: "Book your performer", body: "Hold the time for 15 minutes and pay a 30% advance. We verify the event; the artist confirms." },
-];
-
-const TRUST = ["Every artist ID-verified and auditioned", "Every event checked before confirmation", "Free cancellation up to 3 days before"];
-
 export default async function Home() {
-  const [singers, musicians, reviews] = await Promise.all([
+  const [singers, musicians, reviews, rules] = await Promise.all([
     serverGet<Paged<Card>>(`/artists/?category=${SINGER_CATEGORIES.join(",")}`, 120),
     serverGet<Paged<Card>>(`/artists/?category=${MUSICIAN_CATEGORIES.join(",")}`, 120),
     serverGet<LatestReview[]>("/reviews/latest", 300),
+    serverRules(),
   ]);
+  const hasReviews = (reviews?.length ?? 0) > 0;
+  const musicianList = (musicians?.results ?? []).slice(0, 3);
+  const hasMusicians = musicianList.length > 0;
+  const steps = [
+    { n: "1", title: "Discover artists", body: "Search by district, date and occasion. Only verified artists who are free at your time appear." },
+    {
+      n: "2", title: "Compare and select",
+      body: hasReviews
+        ? "Listen to samples, read reviews from completed bookings and see the full price, including travel, before you commit."
+        : "Listen to samples and see the full price, including travel, before you commit.",
+    },
+    { n: "3", title: "Book your performer", body: `Hold the time for ${rules.hold_minutes} minutes and pay a ${percent(rules.advance_percent)} advance. We verify the event; the artist confirms.` },
+  ];
+  const trust = ["Every artist ID-verified and auditioned", "Every event checked before confirmation", `Free cancellation up to ${daysLabel(rules.free_cancel_hours)} before`];
+  const lineup = hasMusicians
+    ? { title: "Choose a singer. Add the musicians.", steps: ["Pick a singer, worship leader or choir", "Add keyboard, pads, drums, violin and more", "Check one date for everyone, then pay the advance or the full amount"] }
+    : { title: "Choose the voice for your event.", steps: ["Pick a singer, duet or choir", "Listen to their samples and check their calendar", "See the full price, then pay the advance or the full amount"] };
   const rows = [
     { key: "singers", eyebrow: "Lead voices", title: "Singers", href: "/singers", list: (singers?.results ?? []).slice(0, 3) },
-    { key: "musicians", eyebrow: "Accompaniment", title: "Musicians", href: "/musicians", list: (musicians?.results ?? []).slice(0, 3) },
+    ...(hasMusicians ? [{ key: "musicians", eyebrow: "Accompaniment", title: "Musicians", href: "/musicians", list: musicianList }] : []),
   ];
   return (
     <>
@@ -70,7 +81,7 @@ export default async function Home() {
             <HeroSearch />
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-mono text-[13px] text-charcoal">
-            {TRUST.map((t) => (
+            {trust.map((t) => (
               <li key={t} className="flex items-center gap-2"><TickDoodle className="h-4 w-4 text-madder" /> {t}</li>
             ))}
           </ul>
@@ -115,10 +126,10 @@ export default async function Home() {
           <Reveal className="grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
               <p className="eyebrow">Build your line-up</p>
-              <h2 className="h2 mt-4">Choose a singer. Add the musicians.</h2>
+              <h2 className="h2 mt-4">{lineup.title}</h2>
             </div>
             <ol className="grid gap-3 text-sm text-charcoal md:col-span-5">
-              {["Pick a singer, worship leader or choir", "Add keyboard, pads, drums, violin and more", "Check one date for everyone, then pay the advance or the full amount"].map((t, i) => (
+              {lineup.steps.map((t, i) => (
                 <li key={t} className="flex items-center gap-3">
                   <span className="hand flex h-7 w-7 shrink-0 -rotate-6 items-center justify-center rounded-full border-[1.5px] border-madder text-base font-bold leading-none text-madder" style={{ filter: "url(#ink-rough)" }}>{i + 1}</span>
                   {t}
@@ -154,7 +165,7 @@ export default async function Home() {
           <FluteDoodle bold className="hidden h-20 text-ink/80 md:inline-block" />
         </Reveal>
         <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-          {STEPS.map(({ n, title, body }, i) => (
+          {steps.map(({ n, title, body }, i) => (
             <Reveal as="li" key={n} delay={i * 0.08} className="border-t-[1.5px] border-ink pt-6">
               <span className="hand block -rotate-3 text-6xl font-bold leading-none text-madder">{n}</span>
               <h3 className="h3 mt-5 text-2xl">{title}</h3>

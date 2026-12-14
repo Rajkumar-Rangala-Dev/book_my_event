@@ -23,7 +23,7 @@ export function LoginForm() {
   const router = useRouter();
   const { setSession, user } = useAuth();
   const { lang } = useLang();
-  const isRegister = params.get("mode") === "register" || params.get("role") === "artist";
+  const isRegister = params.get("mode") === "register";
   const [role, setRole] = useState<"customer" | "artist">(params.get("role") === "artist" ? "artist" : "customer");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -137,7 +137,9 @@ export function LoginForm() {
               </button>
               {role === "artist" && <p className="text-[13px] text-muted">Next you will create your profile. It goes live only after our team verifies your ID, reference and audition.</p>}
               <p className="text-center text-sm text-charcoal">
-                {isRegister ? <>Already have an account? <a href="/login" className="link">Sign in</a></> : <>New here? <a href="/login?mode=register" className="link">Create an account</a></>}
+                {isRegister
+                  ? <>Already have an account? <a href={role === "artist" ? "/login?role=artist" : "/login"} className="link">Sign in</a></>
+                  : <>New here? <a href={`/login?mode=register${role === "artist" ? "&role=artist" : ""}`} className="link">Create an account</a></>}
               </p>
             </form>
           ) : (

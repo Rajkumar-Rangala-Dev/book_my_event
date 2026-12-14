@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Alert, Field, Loading, PageHeader } from "@/components/ui";
+import { Alert, Field, Loading, LoadError, PageHeader } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import type { MyProfile } from "@/lib/types";
 import { useMyProfile } from "@/lib/useProfile";
 
 export default function VerificationPage() {
-  const { profile, loading, setProfile } = useMyProfile();
+  const { profile, loading, error: loadError, reload, setProfile } = useMyProfile();
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -22,6 +22,9 @@ export default function VerificationPage() {
     const fd = new FormData(e.currentTarget);
     fd.set("accept_agreement", fd.get("accept_agreement") ? "true" : "false");
     fd.set("listing_consent", fd.get("listing_consent") ? "true" : "false");
+    // IFSC codes are upper case (e.g. SBIN0001234); the CSS `uppercase` class only changes how it looks.
+    const ifsc = String(fd.get("payout_ifsc") ?? "").trim().toUpperCase();
+    fd.set("payout_ifsc", ifsc);
     try {
       setProfile(await api<MyProfile>("/artist/verification", { form: fd }));
     } catch (err) {
@@ -34,6 +37,7 @@ export default function VerificationPage() {
     }
   }
 
+  if (loadError && !profile) return <LoadError message={loadError} onRetry={reload} />;
   if (loading) return <Loading />;
   if (!profile) return <Alert tone="warn">Create your profile first. <Link href="/artist/profile" className="underline">Go to profile</Link></Alert>;
 
@@ -88,7 +92,8 @@ export default function VerificationPage() {
           <p className="text-xs text-muted md:col-span-2">Or a bank account:</p>
           <Field label="Account holder name"><input name="payout_account_name" className="input" maxLength={120} /></Field>
           <Field label="Account number"><input name="payout_account_number" className="input" maxLength={30} inputMode="numeric" /></Field>
-          <Field label="IFSC" error={errors.payout_ifsc}><input name="payout_ifsc" className="input uppercase" maxLength={11} /></Field>
+          <Field label="IFSC" error={errors.payout_ifsc}><input name="payout_ifsc" className="input uppercase" maxLength={11} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+            onChange={(e) => { const el = e.currentTarget; const up = el.value.toUpperCase(); if (up !== el.value) { const pos = el.selectionStart; el.value = up; if (pos !== null) el.setSelectionRange(pos, pos); } }} /></Field>
         </section>
         <section className="panel space-y-3 p-6 text-sm">
           <label className="flex items-start gap-3"><input type="checkbox" name="accept_agreement" required className="mt-1 h-5 w-5" /> <span>I accept the <Link href="/policies#artists" target="_blank" className="underline">artist agreement and code of conduct</Link>, including the cancellation penalties and the security deposit.</span></label>

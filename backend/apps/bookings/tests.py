@@ -3,6 +3,7 @@ import threading
 from datetime import timedelta
 from decimal import Decimal
 
+from django.core.cache import cache
 from django.db import close_old_connections, connection
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
@@ -22,6 +23,7 @@ HYD = dict(lat=Decimal("17.385000"), lng=Decimal("78.486700"))
 
 class Fixtures:
     def make_world(self):
+        cache.clear()  # rate-limit counters (OTP cooldown, throttles) must not leak between tests
         self.district = District.objects.create(name="Hyderabad", state="TS", slug="hyderabad-ts", **HYD)
         self.admin = User.objects.create_superuser("+919000000001", "admin-pass-123")
         artist_user = User.objects.create_user("+919000000010", role="artist", full_name="Grace")
@@ -510,3 +512,68 @@ class OrderTests(Fixtures, TestCase):
         self.assertEqual(r.status_code, 201, r.content)
         self.assertEqual(r.json()["payment"]["amount"], body["totals"]["total"])
         self.assertEqual(len(r.json()["bookings"]), 2)
+
+
+class NotificationTargetTests(Fixtures, TestCase):
+    """Each recipient's notification opens their own view: web `link` plus structured `data` for mobile apps."""
+
+    def setUp(self):
+        self.make_world()
+
+    def latest(self, user, template):
+        from apps.notifications.models import Notification
+
+        return Notification.objects.filter(user=user, template=template, channel="in_app").latest("created_at")
+
+    def test_confirmed_booking_links_artist_and_customer_to_their_pages(self):
+        b = self.confirm(self.book(self.customer()))
+        artist_note = self.latest(self.artist.user, "booking_confirmed")
+        self.assertEqual(artist_note.link, f"/artist/bookings/{b.pk}")
+        self.assertEqual(artist_note.data, {"type": "booking", "id": str(b.pk), "role": "artist"})
+        customer_note = self.latest(b.customer, "booking_confirmed")
+        self.assertEqual(customer_note.link, f"/bookings/{b.pk}")
+        self.assertEqual(customer_note.data, {"type": "booking", "id": str(b.pk), "role": "customer"})
+        request_note = self.latest(self.artist.user, "booking_request_artist")
+        self.assertEqual(request_note.link, f"/artist/bookings/{b.pk}")
+
+    def test_reminders_and_no_checkin_use_recipient_role(self):
+        from .tasks import no_checkin_alerts, send_event_reminders
+
+        b = self.confirm(self.book(self.customer()))
+        Booking.objects.filter(pk=b.pk).update(start_at=timezone.now() + timedelta(hours=1),
+                                               end_at=timezone.now() + timedelta(hours=3))
+        send_event_reminders()
+        self.assertEqual(self.latest(self.artist.user, "reminder").link, f"/artist/bookings/{b.pk}")
+        self.assertEqual(self.latest(self.artist.user, "reminder").data["role"], "artist")
+        self.assertEqual(self.latest(b.customer, "reminder").link, f"/bookings/{b.pk}")
+        Booking.objects.filter(pk=b.pk).update(start_at=timezone.now() - timedelta(minutes=5))
+        no_checkin_alerts()
+        self.assertEqual(self.latest(self.artist.user, "no_checkin").link, f"/artist/bookings/{b.pk}")
+        self.assertEqual(self.latest(b.customer, "no_checkin").data["role"], "customer")
+
+    def test_order_payment_sends_customer_to_the_order(self):
+        from . import orders
+
+        cust = self.customer()
+        q = self.quote(cust)
+        order, payment = orders.create_order(cust, [q.pk], "advance", local_contact_name="Ravi",
+                                             local_contact_phone="9876543210")
+        services.confirm_payment(payment.pk, f"pay_{payment.pk.hex[:10]}")
+        booking = order.bookings.get()
+        note = self.latest(cust, "booking_pending_customer")
+        self.assertEqual(note.link, f"/orders/{order.pk}")
+        self.assertEqual(note.data, {"type": "order", "id": str(order.pk), "role": "customer",
+                                     "booking_id": str(booking.pk)})
+        self.assertEqual(self.latest(self.artist.user, "booking_request_artist").link,
+                         f"/artist/bookings/{booking.pk}")
+
+    def test_api_exposes_data(self):
+        from apps.accounts.api import tokens_for
+
+        b = self.confirm(self.book(self.customer()))
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens_for(self.artist.user)['access']}")
+        items = client.get("/api/v1/notifications/").json()["results"]
+        confirmed = next(i for i in items if i["template"] == "booking_confirmed")
+        self.assertEqual(confirmed["link"], f"/artist/bookings/{b.pk}")
+        self.assertEqual(confirmed["data"], {"type": "booking", "id": str(b.pk), "role": "artist"})

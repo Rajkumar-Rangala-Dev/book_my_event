@@ -47,7 +47,8 @@ class CustomerVerificationAdmin(admin.ModelAdmin):
         return private_link(obj.id_document)
 
     def _done(self, obj):
-        notify(obj.user, "verification_result", status=obj.get_status_display(), notes=obj.review_notes, link="/account")
+        notify(obj.user, "verification_result", status=obj.get_status_display(), notes=obj.review_notes, link="/account",
+               data={"type": "kyc", "role": "customer"})
 
     @admin.action(description="Approve KYC")
     def approve(self, request, queryset):

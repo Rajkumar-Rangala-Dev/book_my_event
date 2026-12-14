@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MapPicker } from "@/components/Map";
-import { Alert, Field, Loading, PageHeader } from "@/components/ui";
+import { Alert, Field, Loading, LoadError, PageHeader } from "@/components/ui";
 import { api, ApiError, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fallbackPhoto } from "@/lib/catalog";
@@ -56,7 +56,7 @@ function Toggle({ values, options, onChange }: { values: string[]; options: { va
 }
 
 export default function ArtistProfilePage() {
-  const { profile, missing, loading, setProfile } = useMyProfile();
+  const { profile, missing, loading, error: loadError, reload, setProfile } = useMyProfile();
   const { user, reload: reloadUser } = useAuth();
   const meta = useMeta();
   const router = useRouter();
@@ -112,6 +112,8 @@ export default function ArtistProfilePage() {
     }
   }
 
+  // Never show an empty form when the saved profile failed to load: saving it would overwrite real data.
+  if (loadError && !profile) return <LoadError message={loadError} onRetry={reload} />;
   if (loading || !meta) return <Loading />;
 
   return (

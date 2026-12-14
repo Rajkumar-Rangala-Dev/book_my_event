@@ -81,14 +81,14 @@ def enforce_balance_deadline():
                 services._customer_cancel(b, None, "Balance not paid by the deadline", forced_fee=True)
                 notify(b.customer, "cancelled_by_customer", ref=b.reference,
                        detail="The balance was not paid in time, so the advance is kept as a cancellation fee.",
-                       link=f"/bookings/{b.pk}")
+                       **services.notify_target(b, b.customer))
 
     def remind(booking_id):
-        b = Booking.objects.get(pk=booking_id)
+        b = Booking.objects.select_related("artist", "customer").get(pk=booking_id)
         if "balance" in b.reminders_sent:
             return
         notify(b.customer, "balance_due", ref=b.reference, amount=b.balance_amount,
-               deadline=services._fmt(b.balance_due_at), link=f"/bookings/{b.pk}")
+               deadline=services._fmt(b.balance_due_at), **services.notify_target(b, b.customer))
         b.reminders_sent = [*b.reminders_sent, "balance"]
         b.save(update_fields=["reminders_sent"])
 
@@ -112,7 +112,7 @@ def send_event_reminders():
             continue
         for user in (b.customer, b.artist.user):
             notify(user, "reminder", ref=b.reference, artist=b.artist.stage_name, date=services._fmt(b.start_at),
-                   venue=b.venue_name, link=f"/bookings/{b.pk}")
+                   venue=b.venue_name, **services.notify_target(b, user))
         b.reminders_sent = [*b.reminders_sent, *due]
         b.save(update_fields=["reminders_sent"])
         sent += 1
@@ -128,9 +128,9 @@ def no_checkin_alerts():
     for b in late.select_related("artist__user", "customer"):
         if "nocheckin" in b.reminders_sent:
             continue
-        notify(b.customer, "no_checkin", ref=b.reference, artist=b.artist.stage_name, link=f"/bookings/{b.pk}")
-        notify(b.artist.user, "no_checkin", ref=b.reference, artist=b.artist.stage_name,
-               link=f"/artist/bookings/{b.pk}")
+        for user in (b.customer, b.artist.user):
+            notify(user, "no_checkin", ref=b.reference, artist=b.artist.stage_name,
+                   **services.notify_target(b, user))
         logger.warning("No check-in for %s", b.reference)
         b.reminders_sent = [*b.reminders_sent, "nocheckin"]
         b.save(update_fields=["reminders_sent"])

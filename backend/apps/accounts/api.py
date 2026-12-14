@@ -5,14 +5,15 @@ from rest_framework import serializers, status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.exceptions import DomainError
 from apps.core.models import District
+from apps.core.ratelimit import ClientIPScopedRateThrottle
 from apps.notifications.services import render, send_sms
 
+from . import limits
 from .models import CustomerVerification, IdType, PhoneOTP, User, VerificationStatus, normalize_phone
 
 ALLOWED_DOC_TYPES = {"pdf", "jpg", "jpeg", "png", "webp"}
@@ -58,9 +59,12 @@ def tokens_for(user):
 
 @extend_schema(request=OTPRequestInput, responses=OpenApiTypes.OBJECT)
 class OTPRequestView(APIView):
+    """Send a login code. Errors with HTTP 429 carry `error.details.retry_after` (seconds) and a Retry-After header:
+    OTP_COOLDOWN (60 s between codes), OTP_LIMIT (5 per hour / 10 per day per phone), THROTTLED (per IP)."""
+
     permission_classes = [AllowAny]
     authentication_classes: list = []
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = "otp_request"
 
     def post(self, request):
@@ -69,6 +73,7 @@ class OTPRequestView(APIView):
         phone = normalize_phone(data.validated_data["phone"])
         if not phone.startswith("+91") or len(phone) != 13 or phone[3] not in "6789":
             raise DomainError("Enter a valid 10-digit Indian mobile number.", code="INVALID_PHONE")
+        limits.check_and_record_request(phone)
         _, code = PhoneOTP.issue(phone)
         lang = request.headers.get("Accept-Language", "en")[:2]
         _, text = render("otp", lang, code=code)
@@ -81,9 +86,12 @@ class OTPRequestView(APIView):
 
 @extend_schema(request=OTPVerifyInput, responses=OpenApiTypes.OBJECT)
 class OTPVerifyView(APIView):
+    """Exchange a code for JWT tokens. After 10 wrong codes in an hour the phone is locked for 30 minutes
+    (HTTP 429, code OTP_LOCKED, `error.details.retry_after` in seconds)."""
+
     permission_classes = [AllowAny]
     authentication_classes: list = []
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = "otp_verify"
 
     def post(self, request):
@@ -92,9 +100,12 @@ class OTPVerifyView(APIView):
         data.is_valid(raise_exception=True)
         v = data.validated_data
         phone = normalize_phone(v["phone"])
+        limits.check_verify_allowed(phone)
         otp = PhoneOTP.objects.filter(phone=phone, consumed_at__isnull=True).first()
         if not otp or not otp.verify(v["code"]):
+            limits.record_verify_failure(phone)
             raise DomainError("The code is wrong or has expired. Request a new code.", code="INVALID_OTP")
+        limits.record_verify_success(phone)
         user = User.objects.filter(phone=phone).first()
         created = False
         if user is None:

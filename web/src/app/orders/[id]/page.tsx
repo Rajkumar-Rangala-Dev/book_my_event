@@ -10,7 +10,9 @@ import { api, ApiError, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fallbackPhoto } from "@/lib/catalog";
 import { dateTime, inr } from "@/lib/format";
+import { useMeta } from "@/lib/meta";
 import { payOrder } from "@/lib/payments";
+import { hoursLabel, rulesOf } from "@/lib/rules";
 import type { Order, PaymentOrder } from "@/lib/types";
 
 const RESPONSE: Record<string, string> = { pending: "Waiting for reply", accepted: "Accepted", declined: "Declined", expired: "No reply" };
@@ -26,6 +28,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
 
 function OrderView({ id }: { id: string }) {
   const { user } = useAuth();
+  const rules = rulesOf(useMeta());
   const sp = useSearchParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
@@ -132,14 +135,14 @@ function OrderView({ id }: { id: string }) {
               <div className="flex justify-between"><dt className="text-charcoal">Total</dt><dd className="price">{inr(t.total)}</dd></div>
               <div className="flex justify-between"><dt className="text-charcoal">Paid</dt><dd className="price">{inr(t.paid)}</dd></div>
               {Number(t.refunded) > 0 && <div className="flex justify-between"><dt className="text-charcoal">Refunded</dt><dd className="price">{inr(t.refunded)}</dd></div>}
-              {order.payment_plan === "advance" && <p className="border-t border-line pt-3 text-xs text-muted">The balance for each artist is due {48} hours before the event, from that artist&apos;s booking page.</p>}
+              {order.payment_plan === "advance" && <p className="border-t border-line pt-3 text-xs text-muted">The balance for each artist is due {hoursLabel(rules.balance_due_hours)} before the event, from that artist&apos;s booking page.</p>}
             </dl>
           </div>
           {cancellable && !confirmCancel && <button type="button" className="w-full py-2 text-center text-sm text-muted underline underline-offset-4 hover:text-danger" onClick={() => setConfirmCancel(true)}>Cancel the whole booking</button>}
           {confirmCancel && (
             <div className="card space-y-4 p-5 text-sm">
               <p className="font-semibold">Cancel every artist in this booking?</p>
-              <p className="text-charcoal">Free until 72 hours before the event. Within 72 hours, each artist&apos;s advance is kept as a cancellation fee.</p>
+              <p className="text-charcoal">Free until {hoursLabel(rules.free_cancel_hours)} before the event. Within {hoursLabel(rules.free_cancel_hours)}, each artist&apos;s advance is kept as a cancellation fee.</p>
               <div className="flex gap-2"><button type="button" className="btn-danger btn-sm" disabled={busy} onClick={cancelAll}>Yes, cancel</button><button type="button" className="btn-secondary btn-sm" onClick={() => setConfirmCancel(false)}>Keep</button></div>
             </div>
           )}

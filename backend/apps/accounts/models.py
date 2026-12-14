@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models import F
 from django.utils import timezone
 
 from apps.core.models import District, TimeStampedModel
@@ -116,14 +117,20 @@ class PhoneOTP(models.Model):
         return otp, code
 
     def verify(self, code: str) -> bool:
-        if self.consumed_at or self.expires_at < timezone.now() or self.attempts >= self.MAX_ATTEMPTS:
+        now = timezone.now()
+        if self.consumed_at or self.expires_at < now:
             return False
-        self.attempts += 1
-        ok = hmac.compare_digest(self.code_hash, _hash_code(self.phone, code.strip()))
-        if ok:
-            self.consumed_at = timezone.now()
-        self.save(update_fields=["attempts", "consumed_at"])
-        return ok
+        # Count the attempt in one UPDATE so parallel guesses cannot go past MAX_ATTEMPTS.
+        live = PhoneOTP.objects.filter(pk=self.pk, consumed_at__isnull=True)
+        if not live.filter(attempts__lt=self.MAX_ATTEMPTS).update(attempts=F("attempts") + 1):
+            return False
+        self.refresh_from_db(fields=["attempts"])
+        if not hmac.compare_digest(self.code_hash, _hash_code(self.phone, code.strip())):
+            return False
+        if not live.update(consumed_at=now):  # used by a parallel request
+            return False
+        self.consumed_at = now
+        return True
 
 
 class VerificationStatus(models.TextChoices):
@@ -168,6 +175,10 @@ class CustomerVerification(TimeStampedModel):
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_notes = models.TextField(blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        # Grants access to uploaded ID documents (customer and artist) through the admin private-document link.
+        permissions = [("view_kyc_document", "Can open KYC / ID documents")]
 
     def __str__(self):
         return f"KYC {self.user} [{self.status}]"

@@ -2,6 +2,7 @@
 
 import { BadgeCheck, Search, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArtistCard } from "@/components/artist/ArtistCard";
@@ -24,7 +25,7 @@ const SECTION_COPY: Record<Section, { title: string; sub: string }> = {
 const groupsFor = (section?: Section) =>
   section ? CATEGORY_GROUPS.filter((g) => g.api.split(",").every((c) => SECTION_CATS[section].includes(c))) : CATEGORY_GROUPS;
 
-function FilterPanel({ filters, set, clear, section }: { filters: Filters; set: (k: string, v: string) => void; clear: () => void; section?: Section }) {
+function FilterPanel({ filters, set, clear, section, showRating }: { filters: Filters; set: (k: string, v: string) => void; clear: () => void; section?: Section; showRating: boolean }) {
   const meta = useMeta();
   const { lang } = useLang();
   return (
@@ -91,15 +92,17 @@ function FilterPanel({ filters, set, clear, section }: { filters: Filters; set: 
         </select>
       </div>
 
-      <fieldset>
-        <legend className="label">Rating</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {[["", "Any"], ["4", "4.0+"], ["4.5", "4.5+"]].map(([v, l]) => (
-            <button key={l} type="button" aria-pressed={filters.min_rating === v} onClick={() => set("min_rating", v)}
-              className={`h-10 rounded-xl border text-[13px] font-medium transition ${filters.min_rating === v ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>{l}</button>
-          ))}
-        </div>
-      </fieldset>
+      {showRating && (
+        <fieldset>
+          <legend className="label">Rating</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {[["", "Any"], ["4", "4.0+"], ["4.5", "4.5+"]].map(([v, l]) => (
+              <button key={l} type="button" aria-pressed={filters.min_rating === v} onClick={() => set("min_rating", v)}
+                className={`h-10 rounded-xl border text-[13px] font-medium transition ${filters.min_rating === v ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>{l}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div className="space-y-3 border-t border-line pt-6">
         <label className="flex items-center gap-3 text-sm">
@@ -125,6 +128,7 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
   const meta = useMeta();
   const [result, setResult] = useState<{ key: string; data: Paged<Card> } | null>(null);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [paging, setPaging] = useState<{ query: string; page: number }>({ query: "", page: 1 });
   const [sheet, setSheet] = useState(false);
 
@@ -148,7 +152,7 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
       })
       .catch((e) => { if ((e as Error).name !== "AbortError") setError(e instanceof ApiError ? e.message : "Could not load artists."); });
     return () => ctrl.abort();
-  }, [filters, page, queryString, section]);
+  }, [filters, page, queryString, section, attempt]);
 
   function set(k: string, value: string) {
     const q = new URLSearchParams(params.toString());
@@ -160,6 +164,10 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
   const clear = () => router.replace(pathname, { scroll: false });
 
   const active = FILTER_KEYS.filter((k) => k !== "ordering" && filters[k]);
+  // Rating controls only help once someone has been reviewed; keep them while a rating choice is applied so it can be undone.
+  const showRating = Boolean(data?.results.some((a) => a.rating_count > 0)) || Boolean(filters.min_rating);
+  const showRatingSort = Boolean(data?.results.some((a) => a.rating_count > 0)) || filters.ordering === "rating";
+  const comingSoon = section === "musicians" && active.length === 0;
   const label = (k: string, v: string) => {
     if (k === "category") return CATEGORY_GROUPS.find((c) => c.api === v)?.label ?? v;
     if (k === "district") return meta?.districts.find((d) => d.slug === v)?.name ?? v;
@@ -191,7 +199,7 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
           <label className="sr-only" htmlFor="sort">Sort artists</label>
           <select id="sort" className="input h-10 w-auto flex-1 rounded-full text-[13px] sm:flex-none" value={filters.ordering} onChange={(e) => set("ordering", e.target.value)}>
             <option value="">Recommended</option>
-            <option value="rating">Highest rated</option>
+            {showRatingSort && <option value="rating">Highest rated</option>}
             <option value="price">Lowest price</option>
             <option value="experience">Most experienced</option>
           </select>
@@ -200,7 +208,7 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[280px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-24"><FilterPanel filters={filters} set={set} clear={clear} section={section} /></div>
+          <div className="sticky top-24"><FilterPanel filters={filters} set={set} clear={clear} section={section} showRating={showRating} /></div>
         </aside>
 
         <section aria-live="polite" aria-busy={loading}>
@@ -214,13 +222,24 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
               </button>
             ))}
           </div>
-          {error && <Alert tone="error" className="mb-6">{error}</Alert>}
-          {loading && !data ? (
+          {error && (
+            <Alert tone="error" className="mb-6">
+              {error}{" "}
+              <button type="button" className="link" onClick={() => { setError(""); setAttempt((n) => n + 1); }}>Try again</button>
+            </Alert>
+          )}
+          {error && !data ? null : loading && !data ? (
             <Loading label="Finding artists" />
           ) : data && data.results.length === 0 ? (
-            <Empty title="No artists match these filters" action={{ href: "/event-request", label: "Request an artist" }}>
-              Try another date, a nearby district or fewer filters. Planning an event outside AP and Telangana? Send us a request.
-            </Empty>
+            comingSoon ? (
+              <Empty title="Musicians are joining soon" action={{ href: "/singers", label: "Browse singers" }}>
+                Keyboard players, drummers, guitarists and violinists are going through verification now. Until then, book a singer, choir or worship leader.
+              </Empty>
+            ) : (
+              <Empty title="No artists match these filters" action={{ href: pathname, label: "Clear all filters" }}>
+                Try another date, a nearby district or fewer filters. Planning an event outside Andhra Pradesh and Telangana? <Link href="/event-request" className="link">Send us a request</Link>.
+              </Empty>
+            )
           ) : (
             <>
               <div className={`grid gap-6 sm:grid-cols-2 xl:grid-cols-3 transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
@@ -249,7 +268,7 @@ export function ArtistSearch({ section }: { section?: Section } = {}) {
                 <h2 className="h3">Filters</h2>
                 <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-paper" onClick={() => setSheet(false)} aria-label="Close"><X className="h-5 w-5" /></button>
               </div>
-              <FilterPanel filters={filters} set={set} clear={clear} section={section} />
+              <FilterPanel filters={filters} set={set} clear={clear} section={section} showRating={showRating} />
               <div className="fixed inset-x-0 bottom-0 border-t border-line bg-white p-4">
                 <button type="button" className="btn-primary w-full" onClick={() => setSheet(false)}>Show {data?.count ?? ""} artists</button>
               </div>

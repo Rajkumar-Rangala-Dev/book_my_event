@@ -11,6 +11,12 @@ type Availability = { busy: { start: string; end: string }[]; weekly_unavailabil
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
+/** Sets (or replaces) `date` on a relative link such as `/book/x?date=…&package=2`. */
+function withDate(href: string, date: string) {
+  const url = new URL(href, "http://local");
+  url.searchParams.set("date", date);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
 
 /**
  * Month view of an artist's calendar. Shows days that are fully or partly booked.
@@ -89,7 +95,7 @@ export function AvailabilityCalendar({ slug, bookHref }: { slug: string; bookHre
           return past || full ? (
             <div key={d} role="gridcell" aria-label={`${d}: ${state}`} className={`flex aspect-square items-center justify-center rounded-lg ${cls}`}>{content}</div>
           ) : (
-            <Link key={d} role="gridcell" href={`${bookHref}${bookHref.includes("?") ? "&" : "?"}date=${d}`} aria-label={`${d}: ${state}. Book this date`} className={`flex aspect-square items-center justify-center rounded-lg transition ${cls}`}>{content}</Link>
+            <Link key={d} role="gridcell" href={withDate(bookHref, d)} aria-label={`${d}: ${state}. Book this date`} className={`flex aspect-square items-center justify-center rounded-lg transition ${cls}`}>{content}</Link>
           );
         })}
       </div>

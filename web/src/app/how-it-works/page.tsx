@@ -3,19 +3,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StaffRibbon } from "@/components/animation/StaffRibbon";
 import { Reveal } from "@/components/animation/Reveal";
+import { hoursLabel, percent, serverRules } from "@/lib/rules";
 
 export const metadata: Metadata = { title: "How booking works" };
 
-const STEPS = [
-  { Icon: Search, title: "Discover a verified artist", body: "Search by district, date and occasion. Only artists who are verified and free at that time are shown. Every artist set their own packages; travel is added per km from the artist's base." },
-  { Icon: BadgeCheck, title: "See the full price first", body: "Before paying you see the performance fee, travel, any overnight stay and the service fee. Once you book, the price is locked." },
-  { Icon: CreditCard, title: "Hold the time and pay the advance", body: "Booking holds the artist's time for you alone for 15 minutes. Pay a 30% advance with UPI, card or net banking." },
-  { Icon: ShieldCheck, title: "We verify, the artist accepts", body: "Within 24 hours our team checks the event and the artist accepts. If either cannot happen, your advance is refunded in full, automatically." },
-  { Icon: CalendarCheck, title: "Pay the balance", body: "The balance is due 48 hours before the event. Phone numbers and the song list are shared once the booking is confirmed." },
-  { Icon: MapPinned, title: "Enjoy the music", body: "The artist checks in at the venue using their location. Afterwards, confirm the event went well and leave a review. The artist is paid after the event." },
-];
-
-export default function HowItWorks() {
+export default async function HowItWorks() {
+  const rules = await serverRules();
+  const STEPS = [
+    { Icon: Search, title: "Discover a verified artist", body: "Search by district, date and occasion. Only artists who are verified and free at that time are shown. Every artist set their own packages; travel is added per km from the artist's base." },
+    { Icon: BadgeCheck, title: "See the full price first", body: "Before paying you see the performance fee, travel, any overnight stay and the service fee. Once you book, the price is locked." },
+    { Icon: CreditCard, title: "Hold the time and pay the advance", body: `Booking holds the artist's time for you alone for ${rules.hold_minutes} minutes. Pay a ${percent(rules.advance_percent)} advance with UPI, card or net banking.` },
+    { Icon: ShieldCheck, title: "We verify, the artist accepts", body: `Within ${hoursLabel(rules.artist_response_hours)} our team checks the event and the artist accepts. If either cannot happen, your advance is refunded in full, automatically.` },
+    { Icon: CalendarCheck, title: "Pay the balance", body: `The balance is due ${hoursLabel(rules.balance_due_hours)} before the event. Phone numbers and the song list are shared once the booking is confirmed.` },
+    { Icon: MapPinned, title: "Enjoy the music", body: "The artist checks in at the venue using their location. Afterwards, confirm the event went well and leave a review. The artist is paid after the event." },
+  ];
+  const freeCancel = hoursLabel(rules.free_cancel_hours);
   return (
     <>
       <section className="container-x py-16 md:py-24">
@@ -41,7 +43,7 @@ export default function HowItWorks() {
         <div className="container-x grid gap-6 md:grid-cols-2">
           <div className="card p-8">
             <h2 className="h3 text-2xl">Plans changed?</h2>
-            <p className="mt-3 leading-relaxed text-charcoal">Cancel free of charge until 72 hours before the event. Within 72 hours, the advance is kept as a cancellation fee and part of it goes to the artist.</p>
+            <p className="mt-3 leading-relaxed text-charcoal">Cancel free of charge until {freeCancel} before the event. Within {freeCancel}, the advance is kept as a cancellation fee and part of it goes to the artist.</p>
             <Link href="/policies" className="link mt-5 inline-block text-sm">Full cancellation policy</Link>
           </div>
           <div className="card p-8">

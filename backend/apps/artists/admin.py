@@ -68,7 +68,7 @@ class ArtistProfileAdmin(admin.ModelAdmin):
 
     def _notify(self, a):
         notify(a.user, "verification_result", status=a.get_verification_status_display(), notes=a.review_notes,
-               link="/artist")
+               link="/artist", data={"type": "artist_verification", "role": "artist"})
 
     @admin.action(description="Approve and publish (after KYC, references and audition)")
     def approve(self, request, queryset):

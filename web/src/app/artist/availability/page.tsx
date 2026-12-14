@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Field, Loading, PageHeader } from "@/components/ui";
+import { Alert, Field, Loading, LoadError, PageHeader } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { dateTime, istToIso, todayIst } from "@/lib/format";
 import type { Rule } from "@/lib/types";
@@ -25,9 +25,18 @@ export default function AvailabilityPage() {
   }, []);
   const load = useCallback(() => fetchAll().then(apply), [apply]);
 
+  const firstLoad = useCallback(
+    () => fetchAll().then(apply).catch((e) => setError(e instanceof ApiError ? e.message : "Could not load your calendar.")),
+    [apply],
+  );
+
   useEffect(() => {
-    fetchAll().then(apply).catch((e) => setError(e instanceof ApiError ? e.message : "Could not load."));
-  }, [apply]);
+    void firstLoad();
+  }, [firstLoad]);
+  const retry = () => {
+    setError("");
+    void firstLoad();
+  };
 
   async function act(fn: () => Promise<unknown>, ok: string) {
     setError("");
@@ -43,7 +52,7 @@ export default function AvailabilityPage() {
     }
   }
 
-  if (!rules) return <Loading />;
+  if (!rules) return error ? <LoadError message={error} onRetry={retry} /> : <Loading />;
 
   return (
     <>

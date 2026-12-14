@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Info, Loader2, Music2, Timer, TriangleAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Loader2, Music2, RotateCw, Timer, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { BookingStatus } from "@/lib/types";
@@ -104,6 +104,16 @@ export function Loading({ label = "Loading" }: { label?: string }) {
   );
 }
 
+/** Shown instead of a spinner when the first load of a page fails. */
+export function LoadError({ message, onRetry, className = "" }: { message: string; onRetry: () => void; className?: string }) {
+  return (
+    <div role="alert" className={`card flex flex-col items-center gap-4 px-6 py-14 text-center ${className}`}>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper text-danger"><AlertCircle className="h-5 w-5" aria-hidden /></span>
+      <p className="max-w-md text-[15px] text-charcoal">{message}</p>
+      <button type="button" className="btn-secondary btn-sm" onClick={onRetry}><RotateCw className="h-4 w-4" aria-hidden />Retry</button>
+    </div>
+  );
+}
 export function Empty({ title, children, action }: { title: string; children?: React.ReactNode; action?: { href: string; label: string } }) {
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">

@@ -3,7 +3,7 @@
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Alert, Empty, Loading, StatusBadge } from "@/components/ui";
+import { Alert, Empty, Loading, LoadError, StatusBadge } from "@/components/ui";
 import { api, ApiError, mediaUrl } from "@/lib/api";
 import { fallbackPhoto } from "@/lib/catalog";
 import { dateTime, inr } from "@/lib/format";
@@ -12,14 +12,21 @@ import type { Booking, Paged } from "@/lib/types";
 export function BookingList({ as }: { as: "customer" | "artist" }) {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [result, setResult] = useState<{ tab: string; data: Paged<Booking> } | null>(null);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const key = `${tab}#${attempt}`;
   const data = result?.tab === tab ? result.data : null;
+  const error = failure?.key === key ? failure.message : "";
 
   useEffect(() => {
+    let alive = true;
     api<Paged<Booking>>("/bookings/", { query: { when: tab } })
-      .then((d) => setResult({ tab, data: d }))
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Could not load bookings."));
-  }, [tab]);
+      .then((d) => alive && setResult({ tab, data: d }))
+      .catch((e) => alive && setFailure({ key: `${tab}#${attempt}`, message: e instanceof ApiError ? e.message : "Could not load bookings." }));
+    return () => {
+      alive = false;
+    };
+  }, [tab, attempt]);
 
   const base = as === "artist" ? "/artist/bookings" : "/bookings";
 
@@ -31,8 +38,8 @@ export function BookingList({ as }: { as: "customer" | "artist" }) {
             className={`h-10 rounded-full px-6 font-medium capitalize transition ${tab === t ? "bg-ink text-white" : "text-charcoal hover:text-ink"}`}>{t}</button>
         ))}
       </div>
-      {error && <Alert tone="error" className="mb-6">{error}</Alert>}
-      {!data ? <Loading label="Loading bookings" /> : data.results.length === 0 ? (
+      {error && data && <Alert tone="error" className="mb-6">{error}</Alert>}
+      {!data ? (error ? <LoadError message={error} onRetry={() => setAttempt((n) => n + 1)} /> : <Loading label="Loading bookings" />) : data.results.length === 0 ? (
         <Empty title={tab === "upcoming" ? "No upcoming bookings" : "No past bookings"} action={as === "customer" ? { href: "/artists", label: "Explore artists" } : undefined}>
           {as === "artist" ? "New requests appear here. Keep your calendar up to date so customers can find you." : "Artists you book will appear here."}
         </Empty>

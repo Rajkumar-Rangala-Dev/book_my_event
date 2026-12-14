@@ -27,7 +27,9 @@ export default function EventRequestPage() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    // React clears e.currentTarget once the handler yields, so keep the form element for after the await.
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) || "").trim();
     setBusy(true);
     setError("");
@@ -53,8 +55,8 @@ export default function EventRequestPage() {
           notes: get("notes"),
         },
       });
+      form.reset();
       setDone(true);
-      e.currentTarget.reset();
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

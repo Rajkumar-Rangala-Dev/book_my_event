@@ -16,6 +16,7 @@ import { fallbackPhoto, isSingerCategory, MUSICIAN_CATEGORIES } from "@/lib/cata
 import { dateTime, inr, istToIso, minutesLabel, todayIst } from "@/lib/format";
 import { useMeta } from "@/lib/meta";
 import { payOrder } from "@/lib/payments";
+import { percent, rulesOf } from "@/lib/rules";
 import { type DetailsForm, detailsSchema, type OrderEventForm, orderEventSchema } from "@/lib/schemas";
 import type { ArtistCard, ArtistDetail, Order, OrderQuote, Paged } from "@/lib/types";
 
@@ -89,6 +90,8 @@ export function Checkout() {
     api<Paged<ArtistCard>>("/artists/", { auth: false, query: { category: MUSICIAN_CATEGORIES.join(",") } }).then((r) => setSuggestions(r.results)).catch(() => {});
   }, []);
   const addable = suggestions.filter((s) => !items.some((i) => i.slug === s.slug)).slice(0, 6);
+  const musiciansExist = suggestions.length > 0;
+  const rules = rulesOf(meta);
 
   async function addArtist(slug: string) {
     setAdding(slug);
@@ -176,7 +179,9 @@ export function Checkout() {
     return (
       <div className="container-x max-w-3xl py-16">
         <Empty title="Your booking is empty" action={{ href: "/singers", label: "Choose a singer" }}>
-          Start with a singer, worship leader or choir, then add keyboard, pads, drums, violin and more. Or <Link href="/musicians" className="link">book musicians</Link> on their own.
+          {musiciansExist
+            ? <>Start with a singer, worship leader or choir, then add keyboard, pads, drums, violin and more. Or <Link href="/musicians" className="link">book musicians</Link> on their own.</>
+            : "Start with a singer, duet or choir. Pick a package on their profile and it appears here."}
         </Empty>
       </div>
     );
@@ -239,7 +244,7 @@ export function Checkout() {
               </>
             )}
             {singers.length === 0 && (
-              <p className="mt-4 text-sm text-charcoal">No singer yet. <Link href="/singers" className="link">Add a singer</Link>, or continue with musicians only.</p>
+              <p className="mt-4 text-sm text-charcoal">No singer yet. <Link href="/singers" className="link">Add a singer</Link>{musicians.length > 0 ? ", or continue with musicians only" : ""}.</p>
             )}
           </Section>
 
@@ -277,7 +282,7 @@ export function Checkout() {
                         {meta?.event_types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
                     </Field>
-                    <Field label="Date" error={ef.date?.message} hint={`At least ${meta?.rules.min_notice_hours ?? 72} hours from now`} htmlFor="date">
+                    <Field label="Date" error={ef.date?.message} hint={`At least ${rules.min_notice_hours} hours from now`} htmlFor="date">
                       <input id="date" type="date" min={todayIst(3)} className="input" aria-invalid={!!ef.date} {...eventForm.register("date")} />
                     </Field>
                     <Field label="Start time" error={ef.time?.message} htmlFor="time">
@@ -330,7 +335,7 @@ export function Checkout() {
                     <Section n={3} title="How would you like to pay?">
                       <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment option">
                         {([
-                          ["advance", "Pay advance", advanceTotal, `Balance of ${inr(Number(fullTotal) - Number(advanceTotal))} due ${meta?.rules.balance_due_hours ?? 48} hours before the event`],
+                          ["advance", "Pay advance", advanceTotal, `Balance of ${inr(Number(fullTotal) - Number(advanceTotal))} due ${rules.balance_due_hours} hours before the event`],
                           ["full", "Pay full amount", fullTotal, "Nothing more to pay later"],
                         ] as const).map(([value, label, amount, sub]) => (
                           <label key={value} className={`cursor-pointer rounded-xl border p-5 transition ${plan === value ? "border-ink ring-1 ring-ink" : "border-line hover:border-charcoal/40"}`}>
@@ -343,7 +348,7 @@ export function Checkout() {
                           </label>
                         ))}
                       </div>
-                      <p className="mt-4 text-xs text-muted">Either way, cancellation is free until {meta?.rules.free_cancel_hours ?? 72} hours before the event, and if an artist declines or we cannot verify the event, their share is refunded in full.</p>
+                      <p className="mt-4 text-xs text-muted">Either way, cancellation is free until {rules.free_cancel_hours} hours before the event, and if an artist declines or we cannot verify the event, their share is refunded in full.</p>
                     </Section>
 
                     <Section n={4} title="Contact and requirements">
@@ -367,7 +372,7 @@ export function Checkout() {
                       <button type="submit" className="btn-primary mt-8 w-full sm:w-auto" disabled={detailsForm.formState.isSubmitting || paying}>
                         {detailsForm.formState.isSubmitting || paying ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Holding everyone&apos;s time</> : <><Lock className="h-4 w-4" aria-hidden />Hold and pay {inr(plan === "full" ? fullTotal : advanceTotal)}</>}
                       </button>
-                      <p className="mt-3 text-xs text-muted">All artists are held together for 15 minutes while you pay. UPI, cards and net banking through Razorpay.</p>
+                      <p className="mt-3 text-xs text-muted">All artists are held together for {rules.hold_minutes} minutes while you pay. UPI, cards and net banking through Razorpay.</p>
                     </Section>
                   </form>
                 )}
@@ -396,7 +401,7 @@ export function Checkout() {
               {quote ? (
                 <>
                   <div className="flex justify-between"><span>Total incl. travel and fees</span><span className="price text-lg">{inr(fullTotal)}</span></div>
-                  <div className="flex justify-between text-charcoal"><span>Advance (30%)</span><span className="price">{inr(advanceTotal)}</span></div>
+                  <div className="flex justify-between text-charcoal"><span>Advance ({percent(rules.advance_percent)})</span><span className="price">{inr(advanceTotal)}</span></div>
                   <div className="flex justify-between border-t border-line pt-2 font-semibold"><span>Due today</span><span className="price text-lg">{inr(plan === "full" ? fullTotal : advanceTotal)}</span></div>
                 </>
               ) : (

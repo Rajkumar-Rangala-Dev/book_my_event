@@ -5,22 +5,32 @@ from django.db import transaction
 
 from .gateways import get_gateway
 from .models import Payment
+from .refunds import apply_gateway_refund
 
 logger = logging.getLogger(__name__)
 
 
 @shared_task(bind=True, max_retries=5, default_retry_delay=120)
 def process_refund(self, refund_id: str):
+    """Send a refund to the gateway at most once.
+
+    Our refund id goes into the gateway refund's notes and receipt. Before creating a refund we look for one
+    carrying that id, so a retry after a timeout (gateway accepted, reply lost) does not refund twice.
+    A refund the gateway reports as pending stays PENDING until the refund.processed webhook arrives.
+    """
     with transaction.atomic():
         refund = Payment.objects.select_for_update(of=("self",)).select_related("refund_of").get(pk=refund_id)
-        if refund.status in (Payment.Status.REFUNDED,):
+        if refund.status == Payment.Status.REFUNDED:
             return
         try:
             gateway = get_gateway()
-            refund.provider_refund_id = gateway.refund(
-                refund.refund_of.provider_payment_id, refund.amount, {"reason": refund.reason[:200]})
-            refund.status = Payment.Status.REFUNDED
-            refund.save(update_fields=["provider_refund_id", "status", "updated_at"])
+            source = refund.refund_of.provider_payment_id
+            ref = str(refund.pk)
+            result = gateway.find_refund(source, ref)
+            if result is None:
+                result = gateway.refund(source, refund.amount, {"refund_id": ref, "reason": refund.reason[:200]},
+                                        receipt=ref)
+            apply_gateway_refund(refund, result.refund_id, result.status, result.raw)
             return
         except Exception as exc:
             logger.exception("Refund %s failed", refund_id)

@@ -1,21 +1,22 @@
 import { Mail, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { hoursLabel, serverRules } from "@/lib/rules";
 
 export const metadata: Metadata = { title: "Customer support" };
 
 const EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@prazio.in";
 const PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE || "";
 
-const FAQ = [
-  ["When is my booking confirmed?", "After you pay the advance, our team verifies the event and the artist accepts, usually within 24 hours. You get a notification and an SMS when it is confirmed."],
-  ["What if the artist declines?", "Your advance is refunded in full, automatically, to your original payment method. Refunds usually arrive within 5–7 working days."],
-  ["Can I cancel?", "Yes. Cancellation is free until 72 hours before the event. Within 72 hours, the advance is kept as a cancellation fee."],
-  ["Why do you need my ID?", "We verify every customer so artists know they are going to a genuine event. Your document is private and only seen by our verification team."],
-  ["My event is outside AP and Telangana.", "Send an event request. We verify the organiser, a reference, the venue and the travel before asking artists."],
-];
-
-export default function Support() {
+export default async function Support() {
+  const rules = await serverRules();
+  const FAQ = [
+    ["When is my booking confirmed?", `After you pay the advance, our team verifies the event and the artist accepts, usually within ${hoursLabel(rules.artist_response_hours)}. You get a notification and an SMS when it is confirmed.`],
+    ["What if the artist declines?", "Your advance is refunded in full, automatically, to your original payment method. Refunds usually arrive within 5–7 working days."],
+    ["Can I cancel?", `Yes. Cancellation is free until ${hoursLabel(rules.free_cancel_hours)} before the event. Within ${hoursLabel(rules.free_cancel_hours)}, the advance is kept as a cancellation fee.`],
+    ["Why do you need my ID?", "We verify every customer so artists know they are going to a genuine event. Your document is private and only seen by our verification team."],
+    ["My event is outside AP and Telangana.", "Send an event request. We verify the organiser, a reference, the venue and the travel before asking artists."],
+  ];
   return (
     <div className="container-x grid gap-16 py-16 md:grid-cols-12 md:py-24">
       <div className="md:col-span-5">

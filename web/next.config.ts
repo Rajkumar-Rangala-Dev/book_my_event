@@ -9,6 +9,8 @@ const apiOrigin = (() => {
 })();
 
 const securityHeaders = [
+  // Browsers ignore HSTS over plain http, so this is harmless on localhost.
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -18,8 +20,9 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-      "style-src 'self' 'unsafe-inline' https://unpkg.com",
-      `img-src 'self' data: blob: ${apiOrigin} https://*.tile.openstreetmap.org https://img.youtube.com`,
+      // Leaflet's CSS is bundled from node_modules, and video previews are YouTube iframes, so no other CDNs are needed.
+      "style-src 'self' 'unsafe-inline'",
+      `img-src 'self' data: blob: ${apiOrigin} https://*.tile.openstreetmap.org`,
       "font-src 'self' data:",
       `connect-src 'self' ${apiOrigin} https://lumberjack.razorpay.com https://api.razorpay.com`,
       "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com",

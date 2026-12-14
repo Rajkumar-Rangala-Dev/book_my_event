@@ -133,17 +133,27 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
+    # JSON only in production; the browsable API is a development aid.
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
+    + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
+    # Throttles identify clients with apps.core.ratelimit.client_ip (proxy header, then the hop our proxy added).
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=1),
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "apps.core.ratelimit.ClientIPAnonRateThrottle",
+        "apps.core.ratelimit.ClientIPUserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": env("THROTTLE_ANON", default="120/min"),
         "user": env("THROTTLE_USER", default="300/min"),
-        "otp_request": env("THROTTLE_OTP", default="5/hour"),
-        "otp_verify": "20/hour",
+        # Per IP. Generous because mobile carriers share one IP across many users;
+        # per-phone limits in apps/accounts/limits.py do the real work.
+        "otp_request": env("THROTTLE_OTP", default="30/hour"),
+        "otp_verify": env("THROTTLE_OTP_VERIFY", default="60/hour"),
     },
 }
+# Header set by the edge proxy with the real client IP (Fly.io: Fly-Client-IP). Only trust it behind a proxy
+# that overwrites it; set to an empty string to fall back to X-Forwarded-For / REMOTE_ADDR.
+CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", default="HTTP_FLY_CLIENT_IP")
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int("JWT_ACCESS_MINUTES", default=30)),
@@ -191,6 +201,8 @@ if TESTING:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
     CELERY_TASK_ALWAYS_EAGER = True
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+    # Tests render admin pages without running collectstatic, so there is no manifest.
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 CELERY_TIMEZONE = "UTC"
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
@@ -229,6 +241,11 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Prazio <no-reply@prazio.example>")
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+# Path of the Django admin (and its private-document links), e.g. "ops-7f3k/". Change it to keep scanners off it.
+ADMIN_URL = (env("ADMIN_URL", default="admin/").strip("/") or "admin") + "/"
+# Failed admin logins allowed per IP and per username within ADMIN_LOGIN_WINDOW seconds.
+ADMIN_LOGIN_MAX_FAILURES = env.int("ADMIN_LOGIN_MAX_FAILURES", default=10)
+ADMIN_LOGIN_WINDOW = env.int("ADMIN_LOGIN_WINDOW", default=15 * 60)
 # Only for local development: return the OTP in the API response so it can be tested without SMS.
 OTP_DEBUG_ECHO = env.bool("OTP_DEBUG_ECHO", default=False) and DEBUG
 
@@ -252,7 +269,9 @@ SENTRY_DSN = env("SENTRY_DSN", default="")
 if SENTRY_DSN:
     import sentry_sdk
 
-    sentry_sdk.init(dsn=SENTRY_DSN, environment=ENVIRONMENT, traces_sample_rate=0.1, send_default_pii=False)
+    # No frame locals: they can hold OTP codes, phone numbers and SMS text.
+    sentry_sdk.init(dsn=SENTRY_DSN, environment=ENVIRONMENT, traces_sample_rate=0.1, send_default_pii=False,
+                    include_local_variables=False)
 
 LOGGING = {
     "version": 1,

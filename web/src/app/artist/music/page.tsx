@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Field, Loading, PageHeader } from "@/components/ui";
+import { Alert, Field, Loading, LoadError, PageHeader } from "@/components/ui";
 import { api, ApiError, mediaUrl } from "@/lib/api";
 import { inr, minutesLabel } from "@/lib/format";
-import { labelOf, useMeta } from "@/lib/meta";
-import type { Media, Package, Repertoire } from "@/lib/types";
+import { labelOf, loadMeta } from "@/lib/meta";
+import type { Media, Meta, Package, Repertoire } from "@/lib/types";
 
 function fetchAll() {
   return Promise.all([
@@ -14,7 +14,7 @@ function fetchAll() {
 }
 
 export default function MusicPage() {
-  const meta = useMeta();
+  const [meta, setMeta] = useState<Meta | null>(null);
   const [packages, setPackages] = useState<Package[] | null>(null);
   const [songs, setSongs] = useState<Repertoire[]>([]);
   const [media, setMedia] = useState<Media[]>([]);
@@ -27,10 +27,20 @@ export default function MusicPage() {
     setMedia(m);
   }, []);
   const load = useCallback(() => fetchAll().then(apply), [apply]);
+  const firstLoad = useCallback(
+    () => Promise.all([fetchAll(), loadMeta()])
+      .then(([all, m]) => { apply(all); setMeta(m); })
+      .catch((e) => setError(e instanceof ApiError ? e.message : "Could not load your packages and media.")),
+    [apply],
+  );
 
   useEffect(() => {
-    fetchAll().then(apply).catch((e) => setError(e instanceof ApiError ? e.message : "Could not load."));
-  }, [apply]);
+    void firstLoad();
+  }, [firstLoad]);
+  const retry = () => {
+    setError("");
+    void firstLoad();
+  };
 
   async function act(fn: () => Promise<unknown>, ok: string) {
     setError("");
@@ -46,7 +56,7 @@ export default function MusicPage() {
     }
   }
 
-  if (!packages || !meta) return <Loading />;
+  if (!packages || !meta) return error ? <LoadError message={error} onRetry={retry} /> : <Loading />;
 
   return (
     <>

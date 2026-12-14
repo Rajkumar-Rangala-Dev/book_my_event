@@ -4,7 +4,7 @@ import { ArrowUpRight, BadgeCheck, Check, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Alert, Loading, Rating, StatusBadge } from "@/components/ui";
+import { Alert, Loading, LoadError, Rating, StatusBadge } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
 import { fallbackPhoto } from "@/lib/catalog";
 import { dateTime, inr } from "@/lib/format";
@@ -21,7 +21,7 @@ const STATUS: Record<string, [string, string]> = {
 
 export default function ArtistHome() {
   const router = useRouter();
-  const { profile, missing, loading } = useMyProfile();
+  const { profile, missing, loading, error, reload } = useMyProfile();
   const [packages, setPackages] = useState<Package[]>([]);
   const [media, setMedia] = useState<Media[]>([]);
   const [requests, setRequests] = useState<Booking[]>([]);
@@ -41,6 +41,7 @@ export default function ArtistHome() {
     }).catch(() => {});
   }, [profile]);
 
+  if (error && !profile) return <LoadError message={error} onRetry={reload} />;
   if (loading || !profile) return <Loading label="Loading your studio" />;
   const [statusLabel, statusText] = STATUS[profile.verification_status] ?? [profile.verification_status, ""];
   const live = profile.verification_status === "approved";

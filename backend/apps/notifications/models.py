@@ -18,7 +18,9 @@ class Notification(models.Model):
     template = models.CharField(max_length=50)
     title = models.CharField(max_length=150)
     body = models.TextField()
-    link = models.CharField(max_length=200, blank=True)
+    link = models.CharField(max_length=200, blank=True, help_text="Website path, e.g. /artist/bookings/<id>")
+    data = models.JSONField(default=dict, blank=True,
+                            help_text='Structured target for mobile apps, e.g. {"type": "booking", "id": "...", "role": "artist"}')
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.QUEUED)
     is_read = models.BooleanField(default=False)
     error = models.CharField(max_length=255, blank=True)

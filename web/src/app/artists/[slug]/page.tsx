@@ -10,8 +10,9 @@ import { Gallery } from "@/components/artist/Gallery";
 import { SaveButton } from "@/components/artist/SaveButton";
 import { Rating } from "@/components/ui";
 import { mediaUrl, serverGet } from "@/lib/api";
-import { fallbackPhoto, isSingerCategory } from "@/lib/catalog";
+import { fallbackPhoto, isSingerCategory, MUSICIAN_CATEGORIES } from "@/lib/catalog";
 import { inr, minutesLabel } from "@/lib/format";
+import { daysLabel, serverRules } from "@/lib/rules";
 import type { ArtistCard as Card, ArtistDetail, Media, Paged } from "@/lib/types";
 import { AudioTrack } from "./AudioTrack";
 
@@ -89,7 +90,14 @@ export default async function ArtistPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const a = await load(slug);
   if (!a) notFound();
-  const related = await serverGet<Paged<Card>>(`/artists/?category=${a.category}&exclude=${a.slug}`, 120);
+  const singer = isSingerCategory(a.category);
+  const [related, musicians, rules] = await Promise.all([
+    serverGet<Paged<Card>>(`/artists/?category=${a.category}&exclude=${a.slug}`, 120),
+    // Only offer "add musicians" once there are musicians to add.
+    singer ? serverGet<Paged<Card>>(`/artists/?category=${MUSICIAN_CATEGORIES.join(",")}&page_size=1`, 300) : Promise.resolve(null),
+    serverRules(),
+  ]);
+  const hasMusicians = (musicians?.count ?? 0) > 0;
   const relatedList = (related?.results.length ? related.results : (await serverGet<Paged<Card>>(`/artists/?exclude=${a.slug}`, 120))?.results ?? []).slice(0, 3);
 
   const carry = new URLSearchParams();
@@ -106,7 +114,6 @@ export default async function ArtistPage({ params, searchParams }: Props) {
   }, {});
   const videos = a.media.filter((m) => m.kind === "video_link" || (m.kind === "video" && m.file));
   const audio = a.media.filter((m) => m.kind === "audio" && m.file);
-  const singer = isSingerCategory(a.category);
   const demoTitle = singer ? "Singing demo" : "Playing demo";
   const achievements = a.achievements.split("\n").map((x) => x.trim()).filter(Boolean);
   const hasHighlights = Boolean(a.biggest_event || a.performed_with || achievements.length || a.years_experience);
@@ -143,7 +150,8 @@ export default async function ArtistPage({ params, searchParams }: Props) {
             {[
               ["Experience", a.years_experience ? `${a.years_experience} years` : "—", Clock],
               ["Events completed", String(a.completed_bookings), CalendarCheck2],
-              ["Reliability", `${Math.round(Number(a.reliability_score))}/100`, ShieldCheck],
+              // The score starts at a default for every artist, so it only means something after real events.
+              ["Reliability", a.completed_bookings > 0 ? `${Math.round(Number(a.reliability_score))}/100` : "New on Prazio", ShieldCheck],
               ["Languages", a.languages.map((l) => LANGS[l] ?? l).join(", ") || "—", Languages],
             ].map(([k, v, Icon]) => {
               const I = Icon as typeof Clock;
@@ -273,11 +281,13 @@ export default async function ArtistPage({ params, searchParams }: Props) {
               <a href="#packages" className="btn-secondary btn-sm flex-1">View packages</a>
               <SaveButton artist={saveData} variant="inline" />
             </div>
-            <Link href={singer ? "/musicians" : "/singers"} className="mt-5 flex items-center justify-between rounded-xl bg-paper px-4 py-3 text-sm font-medium hover:bg-line">
-              {singer ? "Add keyboard, pads, drums or violin" : "Pair with a singer"}<ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            {(!singer || hasMusicians) && (
+              <Link href={singer ? "/musicians" : "/singers"} className="mt-5 flex items-center justify-between rounded-xl bg-paper px-4 py-3 text-sm font-medium hover:bg-line">
+                {singer ? "Add keyboard, pads, drums or violin" : "Pair with a singer"}<ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            )}
             <ul className="mt-6 space-y-3 border-t border-line pt-6 text-[13px] text-charcoal">
-              <li className="flex gap-2.5"><ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />Free cancellation up to 3 days before the event</li>
+              <li className="flex gap-2.5"><ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />Free cancellation up to {daysLabel(rules.free_cancel_hours)} before the event</li>
               <li className="flex gap-2.5"><ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />Full refund if the artist declines or we cannot verify the event</li>
               <li className="flex gap-2.5"><ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />Pay the advance or the full amount at checkout</li>
             </ul>

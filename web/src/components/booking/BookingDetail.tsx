@@ -9,7 +9,9 @@ import { api, ApiError, mediaUrl, newIdempotencyKey } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fallbackPhoto } from "@/lib/catalog";
 import { dateTime, inr } from "@/lib/format";
+import { useMeta } from "@/lib/meta";
 import { payOrder } from "@/lib/payments";
+import { daysLabel, rulesOf } from "@/lib/rules";
 import type { Booking, PaymentOrder } from "@/lib/types";
 
 const SUB_LABEL: Record<string, string> = {
@@ -35,6 +37,7 @@ function Sub({ label, value, done, note }: { label: string; value: string; done:
 
 export function BookingDetail({ id, as }: { id: string; as: "customer" | "artist" }) {
   const { user } = useAuth();
+  const freeCancel = daysLabel(rulesOf(useMeta()).free_cancel_hours);
   const [b, setB] = useState<Booking | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -241,13 +244,13 @@ export function BookingDetail({ id, as }: { id: string; as: "customer" | "artist
                   <h3 className="h3">Cancel this booking?</h3>
                   {!preview ? <Loading label="Calculating" /> : isCustomer ? (
                     <div className="grid grid-cols-2 gap-3 text-sm">
-                      <p className="col-span-2 text-charcoal">{preview.free ? "You are cancelling more than 3 days before the event, so there is no fee." : "You are within 3 days of the event, so the advance is kept as a cancellation fee."}</p>
+                      <p className="col-span-2 text-charcoal">{preview.free ? `You are cancelling more than ${freeCancel} before the event, so there is no fee.` : `You are within ${freeCancel} of the event, so the advance is kept as a cancellation fee.`}</p>
                       <div className="panel p-4"><p className="text-xs text-muted">Fee</p><p className="price text-lg">{inr(String(preview.fee))}</p></div>
                       <div className="panel p-4"><p className="text-xs text-muted">Refund</p><p className="price text-lg">{inr(String(preview.refund))}</p></div>
                     </div>
                   ) : (
                     <p className="text-sm text-charcoal">
-                      {preview.penalty_reason ? <>You are within 3 days of the event. A penalty of <b className="text-ink">{inr(String(preview.penalty))}</b> and one strike will apply.</> : "You are cancelling more than 3 days before the event, so there is no penalty."} The customer receives a full refund.
+                      {preview.penalty_reason ? <>You are within {freeCancel} of the event. A penalty of <b className="text-ink">{inr(String(preview.penalty))}</b> and one strike will apply.</> : `You are cancelling more than ${freeCancel} before the event, so there is no penalty.`} The customer receives a full refund.
                     </p>
                   )}
                   <Field label={isCustomer ? "Reason (optional)" : "Reason, shared with the customer"} htmlFor="reason">

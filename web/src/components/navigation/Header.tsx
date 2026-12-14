@@ -1,10 +1,10 @@
 "use client";
 
-import { Bell, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Bell, Bookmark, CalendarDays, ChevronDown, LogOut, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
@@ -96,10 +96,15 @@ export function Header() {
                 <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} />
                 {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
               </Link>
-              <Link href={isArtist ? "/artist/profile" : "/account"} className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full border border-line pl-1 pr-4 text-[13px] font-medium hover:border-ink md:inline-flex">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">{(user.full_name || "U").slice(0, 1).toUpperCase()}</span>
-                {user.full_name?.split(" ")[0] || t("nav.account")}
-              </Link>
+              <AccountMenu
+                name={user.full_name?.split(" ")[0] || t("nav.account")}
+                initial={(user.full_name || "U").slice(0, 1).toUpperCase()}
+                items={isArtist
+                  ? [{ href: "/artist/profile", label: "Studio profile", Icon: UserRound }, { href: "/artist/bookings", label: t("nav.bookings"), Icon: CalendarDays }]
+                  : [{ href: "/account", label: t("nav.account"), Icon: UserRound }, { href: "/bookings", label: t("nav.bookings"), Icon: CalendarDays }, { href: "/saved", label: t("nav.saved"), Icon: Bookmark }]}
+                signOutLabel={t("nav.logout")}
+                onSignOut={() => { logout(); router.push("/"); }}
+              />
               {!isArtist && <Link href="/artists" className="btn-primary btn-sm hidden whitespace-nowrap 2xl:inline-flex"><Search className="h-4 w-4" />{t("nav.find")}</Link>}
             </>
           ) : (
@@ -150,5 +155,104 @@ export function Header() {
         )}
       </AnimatePresence>
     </header>
+  );
+}
+type MenuItem = { href: string; label: string; Icon: typeof UserRound };
+/** Name button with a small dropdown (account pages and sign out). Disclosure pattern: Tab, arrows, Escape. */
+function AccountMenu({ name, initial, items, signOutLabel, onSignOut }: { name: string; initial: string; items: MenuItem[]; signOutLabel: string; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [openPath, setOpenPath] = useState(pathname);
+  if (openPath !== pathname) {
+    setOpenPath(pathname);
+    setOpen(false);
+  }
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const focusables = () => Array.from(listRef.current?.querySelectorAll<HTMLElement>("a,button") ?? []);
+  const onListKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const els = focusables();
+    const i = els.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === "Home" ? 0 : e.key === "End" ? els.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + els.length) % els.length;
+    els[next]?.focus();
+  };
+  const onButtonKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      window.requestAnimationFrame(() => focusables()[0]?.focus());
+    }
+  };
+  // Close when keyboard focus moves out of the menu.
+  const onBlur = (e: React.FocusEvent) => {
+    if (open && !rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+  };
+  const itemCls = "flex h-11 w-full items-center gap-3 rounded-[4px] px-3 text-left text-sm font-medium text-charcoal outline-none transition-colors hover:bg-paper hover:text-ink focus-visible:bg-paper focus-visible:text-ink";
+  return (
+    <div ref={rootRef} className="relative hidden md:block" onBlur={onBlur}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={onButtonKey}
+        className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border pl-1 pr-3 text-[13px] font-medium transition-colors hover:border-ink ${open ? "border-ink" : "border-line"}`}
+      >
+        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">{initial}</span>
+        {name}
+        <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
+        <span className="sr-only">, account menu</span>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id={id}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-56 p-1.5"
+          >
+            <ul ref={listRef} onKeyDown={onListKey} className="space-y-0.5">
+              {items.map(({ href, label, Icon }) => (
+                <li key={href}>
+                  <Link href={href} className={itemCls} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden />{label}
+                  </Link>
+                </li>
+              ))}
+              <li className="mt-1 border-t border-dashed border-ink/30 pt-1">
+                <button type="button" className={itemCls} onClick={() => { setOpen(false); onSignOut(); }}>
+                  <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden />{signOutLabel}
+                </button>
+              </li>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

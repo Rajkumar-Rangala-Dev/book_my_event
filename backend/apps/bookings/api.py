@@ -329,9 +329,12 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated]
 
     class S(serializers.ModelSerializer):
+        """`link` is the website path; `data` is the same target for mobile apps,
+        e.g. {"type": "booking", "id": "<uuid>", "role": "artist"} or {"type": "order", "id": "<uuid>", ...}."""
+
         class Meta:
             model = Notification
-            fields = ["id", "template", "title", "body", "link", "is_read", "created_at"]
+            fields = ["id", "template", "title", "body", "link", "data", "is_read", "created_at"]
 
     serializer_class = S
 

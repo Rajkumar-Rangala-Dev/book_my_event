@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { hoursLabel, percent, serverRules } from "@/lib/rules";
 
 export const metadata: Metadata = { title: "Cancellation, artist agreement and privacy" };
 
-export default function Policies() {
+export default async function Policies() {
+  const r = await serverRules();
   return (
     <div className="container-x max-w-3xl py-16 md:py-24">
       <p className="eyebrow">Policies</p>
@@ -12,10 +14,10 @@ export default function Policies() {
       <section className="mt-12 space-y-4 border-t border-line pt-10 leading-7">
         <h2 className="h3 text-2xl">For customers</h2>
         <ul className="list-disc space-y-2 pl-5 text-charcoal">
-          <li>An advance of 30% of the total is paid when booking. The artist&apos;s time is held for 15 minutes while you pay.</li>
-          <li>Every customer and every event is verified before a booking is confirmed. If we cannot verify the event, or the artist declines or does not respond within 24 hours, the advance is refunded in full.</li>
-          <li>The balance is due 48 hours before the event (7 days before for events outside Andhra Pradesh and Telangana). If it is not paid in time, the booking is cancelled as a late cancellation.</li>
-          <li>Cancel free of charge more than 72 hours before the event start. Within 72 hours, the advance is kept as a cancellation fee; 70% of it is paid to the artist. Any balance already paid is refunded.</li>
+          <li>An advance of {percent(r.advance_percent)} of the total is paid when booking. The artist&apos;s time is held for {r.hold_minutes} minutes while you pay.</li>
+          <li>Every customer and every event is verified before a booking is confirmed. If we cannot verify the event, or the artist declines or does not respond within {hoursLabel(r.artist_response_hours)}, the advance is refunded in full.</li>
+          <li>The balance is due {hoursLabel(r.balance_due_hours)} before the event (7 days before for events outside Andhra Pradesh and Telangana). If it is not paid in time, the booking is cancelled as a late cancellation.</li>
+          <li>Cancel free of charge more than {hoursLabel(r.free_cancel_hours)} before the event start. Within {hoursLabel(r.free_cancel_hours)}, the advance is kept as a cancellation fee; 70% of it is paid to the artist. Any balance already paid is refunded.</li>
           <li>If the artist cancels, or does not attend, you receive a full refund.</li>
           <li>Refunds go back to the original payment method and usually arrive within 5–7 working days.</li>
         </ul>

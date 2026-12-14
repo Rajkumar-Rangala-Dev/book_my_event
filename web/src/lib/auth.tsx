@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, tokens } from "./api";
+import { api, ApiError, tokens } from "./api";
 import type { User } from "./types";
 
 type AuthState = {
@@ -28,9 +28,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const me = await api<User>("/me");
       setUser(me);
       return me;
-    } catch {
-      tokens.clear();
-      setUser(null);
+    } catch (e) {
+      // `api` already tried the refresh token, so a 401 here means the session is really over.
+      // Network errors and server hiccups keep the stored tokens; the next reload tries again.
+      if (e instanceof ApiError && e.status === 401) {
+        tokens.clear();
+        setUser(null);
+      }
       return null;
     } finally {
       setLoading(false);
