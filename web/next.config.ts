@@ -29,7 +29,8 @@ const securityHeaders = [
       "frame-src https://api.razorpay.com https://checkout.razorpay.com https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://www.youtube-nocookie.com",
       `media-src 'self' ${apiOrigin}`,
       "base-uri 'self'",
-      "form-action 'self'",
+      // Cashfree's modal opens its checkout by posting a form to the Cashfree host.
+      "form-action 'self' https://sandbox.cashfree.com https://api.cashfree.com",
       "frame-ancestors 'none'",
     ].join("; "),
   },
