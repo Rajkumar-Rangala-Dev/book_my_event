@@ -523,10 +523,11 @@ class DepositPaymentView(APIView):
                                           amount=due).first()
         if not existing:
             gateway = get_gateway()
-            order = gateway.create_order(due, receipt=f"DEP-{artist.pk}", notes={"artist": artist.slug, "kind": "deposit"})
+            order = gateway.create_order(due, receipt=f"DEP-{artist.pk}", notes={"artist": artist.slug, "kind": "deposit"},
+                                         customer=request.user)
             existing = Payment.objects.create(artist=artist, payer=request.user, kind=Payment.Kind.DEPOSIT, amount=due,
                                               provider=gateway.name, provider_order_id=order.order_id,
-                                              raw={"key_id": order.key_id, "amount_paise": order.amount_paise})
+                                              raw=order.client_data())
         return Response(payment_payload(existing), status=status.HTTP_201_CREATED)
 
 

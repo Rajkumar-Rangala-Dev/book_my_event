@@ -141,10 +141,13 @@ export type PaymentOrder = {
   amount: string;
   currency: string;
   status: string;
-  provider: "razorpay" | "fake";
+  provider: "razorpay" | "cashfree" | "fake";
   order_id: string;
   key_id: string;
   amount_paise: number;
+  /** Cashfree only: payment_session_id for the checkout SDK, and which Cashfree environment issued it. */
+  session_id?: string;
+  mode?: "sandbox" | "production";
 };
 
 export type BookingStatus =

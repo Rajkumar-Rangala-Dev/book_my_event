@@ -304,10 +304,10 @@ def start_payment(booking_id, payer: User, plan: str = "advance") -> Payment:
         return existing
     gateway = get_gateway()
     order = gateway.create_order(amount, receipt=f"{booking.reference}-{kind}",
-                                 notes={"booking": booking.reference, "kind": kind})
+                                 notes={"booking": booking.reference, "kind": kind}, customer=payer)
     return Payment.objects.create(
         booking=booking, payer=payer, kind=kind, amount=amount, provider=gateway.name,
-        provider_order_id=order.order_id, raw={"key_id": order.key_id, "amount_paise": order.amount_paise},
+        provider_order_id=order.order_id, raw=order.client_data(),
     )
 
 

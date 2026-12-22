@@ -23,13 +23,15 @@ def process_refund(self, refund_id: str):
         if refund.status == Payment.Status.REFUNDED:
             return
         try:
-            gateway = get_gateway()
-            source = refund.refund_of.provider_payment_id
+            original = refund.refund_of
+            # Refund through the gateway that took the payment, even if PAYMENT_PROVIDER has changed since.
+            gateway = get_gateway(original.provider)
+            source, order_id = original.provider_payment_id, original.provider_order_id
             ref = str(refund.pk)
-            result = gateway.find_refund(source, ref)
+            result = gateway.find_refund(source, ref, order_id=order_id)
             if result is None:
                 result = gateway.refund(source, refund.amount, {"refund_id": ref, "reason": refund.reason[:200]},
-                                        receipt=ref)
+                                        receipt=ref, order_id=order_id)
             apply_gateway_refund(refund, result.refund_id, result.status, result.raw)
             return
         except Exception as exc:

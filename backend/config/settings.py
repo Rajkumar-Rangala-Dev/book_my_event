@@ -218,7 +218,14 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # --- Integrations ---------------------------------------------------------
-PAYMENT_PROVIDER = "fake" if TESTING else env("PAYMENT_PROVIDER", default="fake")  # fake | razorpay
+PAYMENT_PROVIDER = "fake" if TESTING else env("PAYMENT_PROVIDER", default="fake")  # fake | razorpay | cashfree
+# Cashfree Payment Gateway. CASHFREE_ENV: sandbox (test keys) | production (live keys).
+CASHFREE_APP_ID = env("CASHFREE_APP_ID", default="")
+CASHFREE_SECRET_KEY = env("CASHFREE_SECRET_KEY", default="")
+CASHFREE_ENV = env("CASHFREE_ENV", default="sandbox")
+CASHFREE_API_VERSION = env("CASHFREE_API_VERSION", default="2025-01-01")
+# Optional: where Cashfree sends the customer back after redirect-based methods. "{order_id}" is replaced.
+CASHFREE_RETURN_URL = env("CASHFREE_RETURN_URL", default="")
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")

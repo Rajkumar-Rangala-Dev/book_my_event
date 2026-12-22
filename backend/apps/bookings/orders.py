@@ -111,10 +111,11 @@ def _create_order_payment(order: Order, payer: User, bookings: list[Booking]) ->
     kind = Payment.Kind.FULL if order.payment_plan == Order.Plan.FULL else Payment.Kind.ADVANCE
     amount = sum((_share(b, order.payment_plan) for b in bookings), ZERO)
     gateway = get_gateway()
-    gw_order = gateway.create_order(amount, receipt=f"{order.reference}-{kind}", notes={"order": order.reference, "kind": kind})
+    gw_order = gateway.create_order(amount, receipt=f"{order.reference}-{kind}", notes={"order": order.reference, "kind": kind},
+                                    customer=payer)
     return Payment.objects.create(
         order=order, payer=payer, kind=kind, amount=amount, provider=gateway.name, provider_order_id=gw_order.order_id,
-        raw={"key_id": gw_order.key_id, "amount_paise": gw_order.amount_paise},
+        raw=gw_order.client_data(),
     )
 
 

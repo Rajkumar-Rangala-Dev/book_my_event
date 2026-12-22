@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -20,7 +21,8 @@ from apps.artists.models import ArtistProfile, DepositLedger
 from apps.bookings import services as booking_services
 from apps.core.exceptions import NotAllowed, PaymentError
 
-from .gateways import FakeGateway, get_gateway
+from .gateways import (CashfreeGateway, CheckoutNotComplete, FakeGateway, cashfree_webhook_valid, get_gateway,
+                       razorpay_webhook_valid)
 from .models import Payment, WebhookEvent
 from .refunds import apply_gateway_refund
 
@@ -28,17 +30,29 @@ logger = logging.getLogger(__name__)
 
 
 class VerifyPaymentInput(serializers.Serializer):
-    razorpay_order_id = serializers.CharField()
-    razorpay_payment_id = serializers.CharField()
-    razorpay_signature = serializers.CharField()
+    """Razorpay sends the three razorpay_* fields from its checkout. Cashfree needs nothing: the server asks
+    Cashfree for the order's payments."""
+
+    razorpay_order_id = serializers.CharField(required=False)
+    razorpay_payment_id = serializers.CharField(required=False)
+    razorpay_signature = serializers.CharField(required=False)
 
 
 def payment_payload(p: Payment) -> dict:
-    return {
+    """Everything a web or mobile client needs to open the checkout for this payment.
+
+    - razorpay: key_id + order_id + amount_paise (Razorpay Checkout / Razorpay Flutter SDK)
+    - cashfree: session_id (payment_session_id) + order_id + mode "sandbox"|"production" (cashfree.js / Cashfree SDK)
+    """
+    data = {
         "id": str(p.id), "kind": p.kind, "amount": str(p.amount), "currency": p.currency, "status": p.status,
         "provider": p.provider, "order_id": p.provider_order_id, "key_id": p.raw.get("key_id"),
         "amount_paise": p.raw.get("amount_paise"),
     }
+    if p.provider == "cashfree":
+        data["session_id"] = p.raw.get("session_id")
+        data["mode"] = settings.CASHFREE_ENV
+    return data
 
 
 @transaction.atomic
@@ -72,7 +86,11 @@ def confirm(payment: Payment, provider_payment_id: str, raw: dict | None = None)
 
 @extend_schema(request=VerifyPaymentInput, responses=OpenApiTypes.OBJECT)
 class VerifyPaymentView(APIView):
-    """Client callback after Razorpay Checkout succeeds."""
+    """Client callback after the checkout closes (web or mobile).
+
+    Answers 200 with the payment once it is confirmed. While a Cashfree payment is still processing
+    (e.g. a UPI app has not finished) it answers 402 with code PAYMENT_PENDING: poll again in a few
+    seconds. The webhook confirms the payment too, whichever arrives first."""
 
     permission_classes = [IsAuthenticated]
 
@@ -80,15 +98,15 @@ class VerifyPaymentView(APIView):
         payment = get_object_or_404(Payment, pk=payment_id)
         if payment.payer_id != request.user.pk:
             raise NotAllowed("This payment belongs to another user.")
+        if payment.status == Payment.Status.PAID:
+            return Response(payment_payload(payment))
         s = VerifyPaymentInput(data=request.data)
         s.is_valid(raise_exception=True)
-        v = s.validated_data
-        if v["razorpay_order_id"] != payment.provider_order_id:
-            raise PaymentError("Order does not match this payment.")
-        gateway = get_gateway()
-        if not gateway.verify_payment_signature(v["razorpay_order_id"], v["razorpay_payment_id"], v["razorpay_signature"]):
-            raise PaymentError("Payment signature could not be verified.")
-        payment = confirm(payment, v["razorpay_payment_id"], {"verified_via": "checkout"})
+        try:
+            provider_payment_id = get_gateway(payment.provider).confirm_checkout(payment.provider_order_id, s.validated_data)
+        except CheckoutNotComplete as exc:
+            raise PaymentError(str(exc), code="PAYMENT_PENDING" if exc.pending else "PAYMENT_NOT_COMPLETE")
+        payment = confirm(payment, provider_payment_id, {"verified_via": "checkout"})
         return Response(payment_payload(payment))
 
 
@@ -101,8 +119,9 @@ class RazorpayWebhookView(APIView):
 
     def post(self, request):
         body = request.body
-        gateway = get_gateway()
-        if not gateway.verify_webhook(body, request.headers.get("X-Razorpay-Signature", "")):
+        # Checked against the Razorpay webhook secret whatever PAYMENT_PROVIDER is, so payments taken
+        # before a switch to another provider still settle.
+        if not razorpay_webhook_valid(body, request.headers.get("X-Razorpay-Signature", "")):
             logger.warning("Rejected webhook with bad signature")
             return Response({"ok": False}, status=400)
         event = json.loads(body)
@@ -130,7 +149,10 @@ def _process_event(event: dict) -> None:
         if payment:
             confirm(payment, entity["id"], {"verified_via": "webhook"})
     elif kind == "payment.failed" and entity:
-        _payment_failed(entity)
+        _mark_failed("razorpay", entity.get("order_id"), {
+            "payment_id": entity.get("id"), "error_code": entity.get("error_code"),
+            "error_description": entity.get("error_description"), "error_reason": entity.get("error_reason"),
+        })
     elif kind in ("refund.processed", "refund.failed"):
         refund_entity = (payload.get("refund") or {}).get("entity") or {}
         refund = _find_refund(refund_entity)
@@ -157,20 +179,83 @@ def _find_refund(entity: dict) -> Payment | None:
     return refund
 
 
-def _payment_failed(entity: dict) -> None:
-    """A checkout attempt failed. The customer can retry in the same order, so a later capture still confirms
+def _mark_failed(provider: str, order_id: str | None, failure: dict) -> None:
+    """A checkout attempt failed. The customer can retry in the same order, so a later success still confirms
     the payment (confirm() only skips payments already PAID)."""
-    payment = Payment.objects.select_for_update().filter(
-        provider="razorpay", provider_order_id=entity.get("order_id") or "-").first()
+    payment = Payment.objects.select_for_update().filter(provider=provider, provider_order_id=order_id or "-").first()
     if payment is None or payment.status != Payment.Status.CREATED:
         return
     payment.status = Payment.Status.FAILED
-    payment.raw = {**payment.raw, "last_failure": {
-        "payment_id": entity.get("id"), "error_code": entity.get("error_code"),
-        "error_description": entity.get("error_description"), "error_reason": entity.get("error_reason"),
-    }}
+    payment.raw = {**payment.raw, "last_failure": failure}
     payment.save(update_fields=["status", "raw", "updated_at"])
-    logger.info("Payment %s failed at Razorpay (%s)", payment.pk, entity.get("error_code"))
+    logger.info("Payment %s failed at %s (%s)", payment.pk, provider, failure.get("error_code"))
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+@extend_schema(exclude=True)
+class CashfreeWebhookView(APIView):
+    """Cashfree payment and refund webhooks (configure in the Cashfree dashboard: Developers -> Webhooks)."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+    throttle_classes: list = []
+
+    def post(self, request):
+        body = request.body
+        if not cashfree_webhook_valid(body, request.headers.get("x-webhook-signature", ""),
+                                      request.headers.get("x-webhook-timestamp", "")):
+            logger.warning("Rejected Cashfree webhook with bad signature")
+            return Response({"ok": False}, status=400)
+        event = json.loads(body)
+        event_id = (request.headers.get("x-idempotency-key") or "sha256:" + hashlib.sha256(body).hexdigest()[:64])
+        # Same rule as Razorpay: record and apply in one transaction, so a failed attempt is retried.
+        with transaction.atomic():
+            try:
+                with transaction.atomic():
+                    WebhookEvent.objects.create(provider="cashfree", event_id=event_id[:80],
+                                                event_type=str(event.get("type", ""))[:60], payload=event)
+            except IntegrityError:
+                return Response({"ok": True, "duplicate": True})
+            _process_cashfree_event(event)
+        return Response({"ok": True})
+
+
+def _process_cashfree_event(event: dict) -> None:
+    kind = event.get("type")
+    data = event.get("data") or {}
+    order = data.get("order") or {}
+    pay = data.get("payment") or {}
+    if kind == "PAYMENT_SUCCESS_WEBHOOK" and pay.get("payment_status") == "SUCCESS":
+        payment = Payment.objects.filter(provider="cashfree", provider_order_id=order.get("order_id") or "-").first()
+        if payment is None:
+            return
+        paid = Decimal(str(order.get("order_amount") or pay.get("payment_amount") or "0"))
+        if paid != payment.amount:
+            logger.error("Cashfree order %s paid %s but payment %s expects %s; not confirming",
+                         order.get("order_id"), paid, payment.pk, payment.amount)
+            return
+        confirm(payment, str(pay["cf_payment_id"]), {"verified_via": "webhook"})
+    elif kind in ("PAYMENT_FAILED_WEBHOOK", "PAYMENT_USER_DROPPED_WEBHOOK"):
+        error = pay.get("error_details") or {}
+        _mark_failed("cashfree", order.get("order_id"), {
+            "payment_id": str(pay.get("cf_payment_id") or ""), "error_code": error.get("error_code"),
+            "error_description": error.get("error_description"), "error_reason": error.get("error_reason"),
+            "dropped": kind == "PAYMENT_USER_DROPPED_WEBHOOK",
+        })
+    elif kind == "REFUND_STATUS_WEBHOOK":
+        cf = data.get("refund") or {}
+        ref = CashfreeGateway.base_refund_ref(cf.get("refund_id") or "")
+        try:
+            refund = Payment.objects.select_for_update().filter(
+                kind=Payment.Kind.REFUND, provider="cashfree", pk=ref).first()
+        except (ValueError, ValidationError):
+            refund = None
+        if refund is None:
+            logger.warning("Cashfree refund webhook for unknown refund %s", cf.get("refund_id"))
+            return
+        result = CashfreeGateway._refund_result(cf)
+        apply_gateway_refund(refund, result.refund_id, result.status,
+                             {**cf, "error_description": cf.get("status_description")})
 
 
 @extend_schema(exclude=True)

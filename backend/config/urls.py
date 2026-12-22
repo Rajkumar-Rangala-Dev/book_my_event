@@ -50,6 +50,7 @@ api_v1 = [
     path("payments/<uuid:payment_id>/verify", payments_api.VerifyPaymentView.as_view()),
     path("payments/<uuid:payment_id>/simulate", payments_api.SimulatePaymentView.as_view()),
     path("webhooks/razorpay", payments_api.RazorpayWebhookView.as_view()),
+    path("webhooks/cashfree", payments_api.CashfreeWebhookView.as_view()),
     # Docs: open when DEBUG, otherwise staff only (JWT, or the admin session cookie when opened in a browser).
     path("schema", SpectacularAPIView.as_view(**DOCS_ACCESS), name="schema"),
     path("docs", SpectacularSwaggerView.as_view(url_name="schema", **DOCS_ACCESS)),

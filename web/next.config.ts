@@ -19,13 +19,14 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      // Payment SDKs: Razorpay Checkout and Cashfree cashfree.js (the server picks the provider per payment).
+      `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://sdk.cashfree.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
       // Leaflet's CSS is bundled from node_modules, and video previews are YouTube iframes, so no other CDNs are needed.
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: ${apiOrigin} https://*.tile.openstreetmap.org`,
       "font-src 'self' data:",
-      `connect-src 'self' ${apiOrigin} https://lumberjack.razorpay.com https://api.razorpay.com`,
-      "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com",
+      `connect-src 'self' ${apiOrigin} https://lumberjack.razorpay.com https://api.razorpay.com https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com`,
+      "frame-src https://api.razorpay.com https://checkout.razorpay.com https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://www.youtube-nocookie.com",
       `media-src 'self' ${apiOrigin}`,
       "base-uri 'self'",
       "form-action 'self'",
